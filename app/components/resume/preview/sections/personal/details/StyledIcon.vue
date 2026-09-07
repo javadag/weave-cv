@@ -54,10 +54,7 @@ const createSimpleIcon = () =>
       xmlns: "http://www.w3.org/2000/svg",
       role: "img",
       style: {
-        display: "inline-flex",
-        justifyContent: "center",
-        aliitems: "center",
-        verticalAlign: "middle",
+        display: "block",
         flexShrink: 0
       }
     },
@@ -76,8 +73,7 @@ const createSquareFramedIcon = () => {
       xmlns: "http://www.w3.org/2000/svg",
       role: "img",
       style: {
-        display: "inline-block",
-        verticalAlign: "middle",
+        display: "block",
         flexShrink: 0
       }
     },
@@ -115,8 +111,7 @@ const createCircularFramedIcon = () => {
       xmlns: "http://www.w3.org/2000/svg",
       role: "img",
       style: {
-        display: "inline-block",
-        verticalAlign: "middle",
+        display: "block",
         flexShrink: 0
       }
     },

@@ -1,67 +1,9 @@
-import { readFile } from "node:fs/promises"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
 import type { LaunchOptions } from "puppeteer-core"
-import { PAPER_SIZES, type TPaperSize } from "~/constants/papers"
-import { buildFontCss } from "~/utils/preview/core/fontUtils"
+import { LOCAL_FONT_FAMILIES } from "~/constants/fonts"
+import { MM_TO_PX, PAPER_SIZES, type TPaperSize } from "~/constants/papers"
 import { requireAuth } from "../utils/auth"
+import { loadPdfFontCss, loadTailwindCss } from "../utils/pdfAssets"
 import { checkRateLimit } from "../utils/rateLimit"
-
-let tailwindCssCache: string | null = null
-
-const loadTailwindCss = async (baseUrl?: string) => {
-  if (tailwindCssCache) return tailwindCssCache
-
-  // Try using Nitro storage (works in serverless environments like Vercel)
-  try {
-    const storage = useStorage()
-    const cssContent = await storage.getItem("public:tailwind-pdf.css")
-    if (cssContent) {
-      tailwindCssCache = typeof cssContent === "string" ? cssContent : cssContent.toString()
-      return tailwindCssCache
-    }
-  } catch (error) {
-    // Fall through to file system approach
-    console.warn("Failed to load CSS from Nitro storage, trying file system:", error)
-  }
-
-  // Fallback: Try different path resolution strategies
-  const possiblePaths = [
-    // Vercel/serverless: Nitro outputs public files here
-    path.join(process.cwd(), ".output", "public", "tailwind-pdf.css"),
-    // Alternative Vercel path
-    path.join(process.cwd(), "public", "tailwind-pdf.css"),
-    // Local development: relative to project root
-    path.join(process.cwd(), "public", "tailwind-pdf.css"),
-    // Alternative: relative to current file location (for local dev)
-    path.join(path.dirname(fileURLToPath(import.meta.url)), "../../public/tailwind-pdf.css")
-  ]
-
-  for (const filePath of possiblePaths) {
-    try {
-      tailwindCssCache = await readFile(filePath, "utf8")
-      return tailwindCssCache
-    } catch {
-      // Try next path
-      continue
-    }
-  }
-
-  // Final fallback: Fetch from public URL (works in all environments)
-  if (baseUrl) {
-    try {
-      const response = await fetch(`${baseUrl}/tailwind-pdf.css`)
-      if (response.ok) {
-        tailwindCssCache = await response.text()
-        return tailwindCssCache
-      }
-    } catch (error) {
-      console.warn("Failed to fetch CSS from public URL:", error)
-    }
-  }
-
-  throw new Error("Could not find tailwind-pdf.css file in any expected location")
-}
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
@@ -106,27 +48,63 @@ export default defineEventHandler(async (event) => {
     const page = await browser.newPage()
 
     const paperSize = PAPER_SIZES[format] || PAPER_SIZES.A4
+    const widthPx = Math.round(paperSize.w * MM_TO_PX)
+    const heightPx = Math.round(paperSize.h * MM_TO_PX)
 
     await page.setViewport({
-      width: paperSize.w,
-      height: paperSize.h,
-      deviceScaleFactor: 1
+      width: widthPx,
+      height: heightPx,
+      deviceScaleFactor: 2
     })
 
     const host = getHeader(event, "host") || "localhost:3000"
     const protocol = getHeader(event, "x-forwarded-proto") || (host.includes("localhost") ? "http" : "https")
     const baseUrl = `${protocol}://${host}`
-    const fontCss = buildFontCss(fontFamily, baseUrl)
 
+    const fontCss = await loadPdfFontCss(fontFamily, baseUrl)
     const tailwindCss = await loadTailwindCss(baseUrl)
+
+    const isGoogleFont = !LOCAL_FONT_FAMILIES.has(fontFamily)
+    const googleFontLinks = isGoogleFont
+      ? `<link rel="preconnect" href="https://fonts.googleapis.com">
+         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontFamily)}:ital,wght@0,400;0,700;1,400;1,700&display=swap">`
+      : ""
 
     const wrappedHtml = `<!DOCTYPE html>
       <html>
         <head>
           <meta charset="UTF-8">
+          ${googleFontLinks}
           <style>
             ${fontCss}
             ${tailwindCss}
+            @page {
+              size: ${paperSize.w}mm ${paperSize.h}mm;
+              margin: 0;
+            }
+            html, body {
+              margin: 0 !important;
+              padding: 0 !important;
+              background-color: transparent !important;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            #resumePages {
+              margin: 0 !important;
+              padding: 0 !important;
+            }
+            .resumePage {
+              margin: 0 !important;
+              margin-bottom: 0 !important;
+              box-shadow: none !important;
+              page-break-after: always;
+              break-after: page;
+            }
+            .resumePage:last-child {
+              page-break-after: avoid;
+              break-after: avoid;
+            }
             * {
               -webkit-font-smoothing: antialiased;
               -moz-osx-font-smoothing: grayscale;
@@ -151,7 +129,8 @@ export default defineEventHandler(async (event) => {
       width: `${paperSize.w}mm`,
       height: `${paperSize.h}mm`,
       printBackground: true,
-      margin: { top: "0mm", right: "0mm", bottom: "0mm", left: "0mm" }
+      margin: { top: "0mm", right: "0mm", bottom: "0mm", left: "0mm" },
+      preferCSSPageSize: true
     })
 
     setHeader(event, "Content-Type", "application/pdf")

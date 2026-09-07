@@ -24,10 +24,13 @@ const iconStyle = computed<CSSProperties>(() => ({
       alignItems: 'center',
       paddingInlineStart: '0.3em',
       borderInlineStartWidth: '0.2em',
-      borderInlineStartStyle: 'solid'
+      borderInlineStartStyle: 'solid',
+      lineHeight: '1.2'
     }"
   >
     <span v-if="iconHtml" :style="iconStyle" v-html="iconHtml" />
-    {{ props.section.title }}
+    <span :style="{ display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }">
+      {{ props.section.title }}
+    </span>
   </div>
 </template>

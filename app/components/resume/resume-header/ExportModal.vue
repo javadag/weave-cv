@@ -31,7 +31,10 @@ const handlePdfExport = async () => {
 
   try {
     const clonedElement = element.cloneNode(true) as HTMLElement
-    clonedElement.classList.remove("resumePage")
+    const pages = clonedElement.querySelectorAll(".resumePage")
+    for (const page of pages) {
+      ;(page as HTMLElement).style.marginBottom = "0px"
+    }
 
     const html = clonedElement.outerHTML
     const format = configs.value.general.layout.size

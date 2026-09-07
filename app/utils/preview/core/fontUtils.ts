@@ -1,15 +1,11 @@
 import { LOCAL_FONT_FAMILIES, LOCAL_FONTS_CUTS } from "~/constants/fonts"
 import type { TFontStyle, TFontWeight } from "~/utils/schemas/shared.schema"
 
-function normalizeFontName(family: string) {
-  return family.toLowerCase().replaceAll(/\s+/g, "")
-}
-
 function buildLocalFontCss(family: string, baseUrl?: string): string {
   const cuts = LOCAL_FONTS_CUTS[family]
   if (!cuts) return ""
 
-  const normalized = normalizeFontName(family)
+  const normalized = family.toLowerCase().replaceAll(/\s+/g, "")
 
   return cuts
     .map((cut) => {
@@ -83,4 +79,3 @@ export function formatFontCase(text: string, fontCase?: string): string {
   }
   return text
 }
-
