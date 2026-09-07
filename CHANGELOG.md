@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.10.1](https://github.com/javadag/weave-cv/compare/v2.10.0...v2.10.1) (2026-09-07)
+
+
+### 🐛 Bug Fixes
+
+* **pdf:** fix font embedding, section spacing, and heading/icon alignment in PDF export ([91ee043](https://github.com/javadag/weave-cv/commit/91ee043092bb31930896eda0d88ee30d2106186c))
+
 ## [2.10.0](https://github.com/javadag/weave-cv/compare/v2.9.0...v2.10.0) (2026-09-01)
 
 
