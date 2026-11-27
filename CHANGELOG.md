@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.11.0](https://github.com/JavadAg/weave-cv/compare/v2.10.1...v2.11.0) (2026-11-27)
+
+
+### ✨ Features
+
+* redesign dashboard, add ATS check and JSON Resume support, and harden security ([ca3353a](https://github.com/JavadAg/weave-cv/commit/ca3353a0c2f5865914ee65c79d7f1f72a6f15d1c))
+
 ### [2.10.1](https://github.com/javadag/weave-cv/compare/v2.10.0...v2.10.1) (2026-09-07)
 
 
