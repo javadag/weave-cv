@@ -4,13 +4,35 @@ import { fileURLToPath } from "node:url"
 import { LOCAL_FONT_FAMILIES, LOCAL_FONTS_CUTS } from "~/constants/fonts"
 import type { TFontStyle, TFontWeight } from "~/utils/schemas/shared.schema"
 
-const publicDirs = [
-  path.join(process.cwd(), ".output", "public"),
-  path.join(process.cwd(), "public"),
-  path.join(path.dirname(fileURLToPath(import.meta.url)), "../../public")
-]
+function getPublicDirs(): string[] {
+  const dirs = [path.join(process.cwd(), ".output", "public"), path.join(process.cwd(), "public")]
+  try {
+    const currentDir = path.dirname(fileURLToPath(import.meta.url))
+    dirs.push(path.join(currentDir, "../../public"))
+  } catch {
+    // Ignore non-file URLs during Nitro prerender / edge bundling
+  }
+  return dirs
+}
 
 const assetCache = new Map<string, string>()
+
+function getTrustedPublicOrigins(): string[] {
+  const origins: string[] = []
+  const add = (value?: string) => {
+    if (!value) return
+    const normalized = value.startsWith("http") ? value.replace(/\/+$/, "") : `https://${value.replace(/\/+$/, "")}`
+    if (!origins.includes(normalized)) origins.push(normalized)
+  }
+
+  add(process.env.NUXT_PUBLIC_SITE_URL || process.env.SITE_URL)
+  add(process.env.VERCEL_PROJECT_PRODUCTION_URL)
+  add(process.env.VERCEL_URL)
+  if (process.env.VERCEL || process.env.VERCEL_ENV) {
+    add("https://weavecv.app")
+  }
+  return origins
+}
 
 async function readPublicFile(relativePath: string): Promise<Buffer | null> {
   try {
@@ -23,11 +45,24 @@ async function readPublicFile(relativePath: string): Promise<Buffer | null> {
     // Fall through to filesystem
   }
 
-  for (const dir of publicDirs) {
+  for (const dir of getPublicDirs()) {
     try {
       return await readFile(path.join(dir, relativePath))
     } catch {
       continue
+    }
+  }
+
+  // On Vercel serverless, public/ assets live on the Edge CDN rather than /var/task/.
+  // Fetch only from platform-trusted origins (never from untrusted request Host headers).
+  for (const origin of getTrustedPublicOrigins()) {
+    try {
+      const response = await fetch(`${origin}/${relativePath}`)
+      if (response.ok) {
+        return Buffer.from(await response.arrayBuffer())
+      }
+    } catch (error) {
+      console.warn(`Failed to fetch public asset ${relativePath} from ${origin}:`, error)
     }
   }
 
