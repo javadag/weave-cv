@@ -53,6 +53,6 @@ const dateStyles = computed<CSSProperties>(() => ({
 
 <template>
   <span :style="dateStyles">
-    {{ startDateFormatted }} {{ startDate && endDate ? " - " : "" }} {{ endDateDisplay ? `${endDateDisplay}` : "" }}
+    {{ startDateFormatted }}{{ startDateFormatted && endDateDisplay ? " - " : "" }}{{ endDateDisplay }}
   </span>
 </template>

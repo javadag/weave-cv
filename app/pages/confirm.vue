@@ -15,11 +15,16 @@ const user = useSupabaseUser()
 const hashParams = computed(() => {
   const hash = route.hash
   if (!hash) return {}
-  return Object.fromEntries(new URLSearchParams(route.hash))
+  return Object.fromEntries(new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash))
 })
 
 const errorDescription = computed(
-  () => (hashParams.value.error_description as string) || (hashParams.value.error as string) || ""
+  () =>
+    (hashParams.value.error_description as string) ||
+    (hashParams.value.error as string) ||
+    (route.query.error_description as string) ||
+    (route.query.error as string) ||
+    ""
 )
 const hasError = computed(() => Boolean(errorDescription.value))
 

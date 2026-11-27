@@ -14,7 +14,8 @@ export default defineConfig({
     alias: {
       "~": path.join(rootDir, "app"),
       "@": path.join(rootDir, "app"),
-      "@@": path.join(rootDir, "app")
+      "@@": path.join(rootDir, "app"),
+      "#shared": path.join(rootDir, "shared")
     }
   }
 })

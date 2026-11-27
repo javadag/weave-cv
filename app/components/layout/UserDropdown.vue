@@ -69,7 +69,7 @@ const menuItems = computed(() => [
 </script>
 
 <template>
-  <UDropdownMenu v-if="user" :items="menuItems" :popper="{ placement: 'bottom-end' }">
+  <UDropdownMenu v-if="user" :items="menuItems" :content="{ align: 'end' }">
     <UButton color="neutral" variant="ghost" size="sm" class="border-muted gap-2 rounded-full border px-1.5">
       <UAvatar v-if="userAvatar" :src="userAvatar" :alt="userEmail" size="xs" class="ring-default/20 ring-2" />
       <UAvatar v-else :alt="userEmail" size="xs" class="ring-default/20 bg-primary text-primary-foreground ring-2">

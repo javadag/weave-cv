@@ -38,6 +38,15 @@ const editor = useEditor({
   ]
 })
 
+watch(
+  () => props.content,
+  (newContent) => {
+    const instance = unref(editor)
+    if (!instance || instance.getHTML() === newContent) return
+    instance.commands.setContent(newContent || "", { emitUpdate: false })
+  }
+)
+
 onBeforeUnmount(() => {
   unref(editor)?.destroy()
 })

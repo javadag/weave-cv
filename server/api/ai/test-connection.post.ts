@@ -1,9 +1,12 @@
 import { requireAuth } from "../../utils/auth"
 import { createAiClient } from "../../utils/ai/client"
-import { getAiProvider, type AiId } from "../../utils/ai/providers"
+import { getAiProvider, isCustomProvider, type AiId } from "../../utils/ai/providers"
+import { checkRateLimit } from "../../utils/rateLimit"
+import { assertSafeExternalUrl } from "../../utils/ssrf"
 
 export default defineEventHandler(async (event) => {
-  await requireAuth(event)
+  const user = await requireAuth(event)
+  checkRateLimit(`ai-test:${user.id}`, 15, 10 * 60 * 1000)
 
   const body = await readBody<{
     provider: string
@@ -20,6 +23,13 @@ export default defineEventHandler(async (event) => {
   const apiKey = body.apiKey.trim()
   const model = body.model?.trim() || undefined
   const baseUrl = body.baseUrl?.trim() || undefined
+
+  if (baseUrl && (provider === "anthropic" || isCustomProvider(provider))) {
+    await assertSafeExternalUrl(baseUrl)
+  }
+  if (isCustomProvider(provider) && !baseUrl) {
+    throw createError({ statusCode: 400, statusMessage: "baseUrl is required for custom provider" })
+  }
 
   // For Anthropic, use their native messages API
   if (provider === "anthropic") {

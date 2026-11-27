@@ -1,12 +1,5 @@
+import { stripHtml } from "#shared/utils/sanitize"
 import type { TCoreSection, TCoreSections, TPersonalContent } from "~/utils/schemas/content.schema"
-
-function stripHtml(html: string): string {
-  return html
-    .replaceAll(/<[^>]*>/g, "")
-    .replaceAll("&nbsp;", " ")
-    .replaceAll(/\s+/g, " ")
-    .trim()
-}
 
 function formatDate(
   start: string | null | undefined,
@@ -78,6 +71,7 @@ export function resumeToText(personal: TPersonalContent | null, core: TCoreSecti
           id?: string
           title?: string
           subtitle?: string
+          description?: string
           startDate?: string | null
           endDate?: string | null
           present?: boolean
@@ -87,6 +81,10 @@ export function resumeToText(personal: TPersonalContent | null, core: TCoreSecti
           const srDate = formatDate(sr.startDate, sr.endDate, sr.present)
           const srDateStr = srDate ? ` (${srDate})` : ""
           lines.push(`  - ${srId}${sr.title || ""}${srSub}${srDateStr}`)
+          const srDesc = stripHtml(sr.description || "")
+          if (srDesc) {
+            lines.push(`    ${srDesc}`)
+          }
         }
       }
     } else {

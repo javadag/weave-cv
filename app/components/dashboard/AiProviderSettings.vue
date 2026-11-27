@@ -13,14 +13,17 @@ const baseUrlInput = ref(ai.keys.value?.baseUrl ?? "")
 const providerOptions = AI_PROVIDERS.map((p) => ({ value: p.id, label: p.label }))
 const selectedConfig = computed(() => AI_PROVIDERS.find((p) => p.id === selectedProvider.value) ?? AI_PROVIDERS[0])
 
-const hasStoredKey = computed(() => ai.keys.value?.provider === selectedProvider.value && (ai.keys.value?.key ?? "").length > 0)
+const hasAnyKey = computed(() => Boolean(ai.keys.value))
+const hasStoredKey = computed(
+  () => ai.keys.value?.provider === selectedProvider.value && (ai.keys.value?.key ?? "").length > 0
+)
 const storedOtherProvider = computed(() => ai.keys.value !== null && ai.keys.value.provider !== selectedProvider.value)
 
 const maskedKey = computed(() => {
   if (!hasStoredKey.value) return ""
   const key = ai.keys.value?.key ?? ""
   if (key.length <= 8) return "••••••••"
-  return `${key.slice(0, 4)}${'•'.repeat(Math.min(key.length - 8, 16))}${key.slice(-4)}`
+  return `${key.slice(0, 4)}${"•".repeat(Math.min(key.length - 8, 16))}${key.slice(-4)}`
 })
 
 const showModel = computed(() => selectedConfig.value?.modelEditable ?? false)
@@ -65,7 +68,7 @@ async function testConnection() {
         provider: selectedProvider.value,
         apiKey: key,
         model: showModel.value && modelInput.value.trim() ? modelInput.value.trim() : config.defaultModel,
-        baseUrl: showBaseUrl.value ? baseUrlInput.value.trim() : config.baseURL
+        baseUrl: showBaseUrl.value ? baseUrlInput.value.trim() || config.baseURL : config.baseURL
       }
     })
     testResult.value = { ok: true }
@@ -104,11 +107,16 @@ function save() {
     provider: selectedProvider.value,
     key,
     model: showModel.value && modelInput.value.trim() ? modelInput.value.trim() : config.defaultModel,
-    baseUrl: showBaseUrl.value ? baseUrlInput.value.trim() : config.baseURL
+    baseUrl: showBaseUrl.value ? baseUrlInput.value.trim() || config.baseURL : config.baseURL
   }
   ai.setKeys(store)
   keyInput.value = ""
   testResult.value = null
+  toast.add({
+    title: t("dashboard.settings.aiKeySaved"),
+    color: "success",
+    icon: "i-lucide-check-circle"
+  })
 }
 
 function clearKeys() {
@@ -117,19 +125,29 @@ function clearKeys() {
   modelInput.value = AI_PROVIDERS.find((p) => p.id === selectedProvider.value)?.defaultModel ?? ""
   baseUrlInput.value = ""
   testResult.value = null
+  toast.add({
+    title: t("dashboard.settings.aiClear"),
+    color: "neutral",
+    icon: "i-lucide-trash-2"
+  })
 }
 
-// Reset model & base URL when provider changes
+// Restore stored model/base URL when switching back to the saved provider, otherwise reset to defaults
 watch(selectedProvider, (newId) => {
   const config = AI_PROVIDERS.find((p) => p.id === newId)
-  modelInput.value = config?.defaultModel ?? ""
-  baseUrlInput.value = ""
+  if (ai.keys.value?.provider === newId) {
+    modelInput.value = ai.keys.value.model || config?.defaultModel || ""
+    baseUrlInput.value = ai.keys.value.baseUrl || ""
+  } else {
+    modelInput.value = config?.defaultModel ?? ""
+    baseUrlInput.value = ""
+  }
   testResult.value = null
 })
 </script>
 
 <template>
-  <UCard class="mt-4">
+  <UCard>
     <template #header>
       <div>
         <h2 class="text-default text-base font-semibold">{{ $t("dashboard.settings.aiKeyTitle") }}</h2>
@@ -137,9 +155,11 @@ watch(selectedProvider, (newId) => {
       </div>
     </template>
 
-    <div class="grid max-w-2xl gap-4">
+    <div class="grid gap-4">
       <div class="flex flex-col gap-1.5">
-        <label for="ai-provider" class="text-default text-sm font-medium">{{ $t("dashboard.settings.aiProviderLabel") }}</label>
+        <label for="ai-provider" class="text-default text-sm font-medium">{{
+          $t("dashboard.settings.aiProviderLabel")
+        }}</label>
         <USelect
           id="ai-provider"
           v-model="selectedProvider"
@@ -168,16 +188,18 @@ watch(selectedProvider, (newId) => {
           autocomplete="off"
           :placeholder="hasStoredKey ? maskedKey : $t('dashboard.settings.aiKeyPlaceholder')"
         />
-        <p v-if="storedOtherProvider" class="text-amber-600 dark:text-amber-400 text-xs">
+        <p v-if="storedOtherProvider" class="text-xs text-amber-600 dark:text-amber-400">
           {{ $t("dashboard.settings.aiKeyProviderChanged") }}
         </p>
-        <p v-else-if="hasStoredKey" class="text-green-600 dark:text-green-400 text-xs">
+        <p v-else-if="hasStoredKey" class="text-xs text-green-600 dark:text-green-400">
           {{ $t("dashboard.settings.aiKeySaved") }} · <span class="font-mono">{{ maskedKey }}</span>
         </p>
       </div>
 
       <div v-if="showModel" class="flex flex-col gap-1.5">
-        <label for="ai-model" class="text-default text-sm font-medium">{{ $t("dashboard.settings.aiModelLabel") }}</label>
+        <label for="ai-model" class="text-default text-sm font-medium">{{
+          $t("dashboard.settings.aiModelLabel")
+        }}</label>
         <UInput
           id="ai-model"
           v-model="modelInput"
@@ -190,9 +212,11 @@ watch(selectedProvider, (newId) => {
             :key="m"
             type="button"
             class="rounded-md border px-2 py-0.5 text-xs transition-colors"
-            :class="modelInput === m
-              ? 'border-primary bg-primary/10 text-primary font-medium'
-              : 'border-muted text-muted hover:border-default hover:text-default'"
+            :class="
+              modelInput === m
+                ? 'border-primary bg-primary/10 text-primary font-medium'
+                : 'border-muted text-muted hover:border-default hover:text-default'
+            "
             @click="modelInput = m"
           >
             {{ m }}
@@ -202,13 +226,15 @@ watch(selectedProvider, (newId) => {
       </div>
 
       <div v-if="showBaseUrl" class="flex flex-col gap-1.5">
-        <label for="ai-base-url" class="text-default text-sm font-medium">{{ $t("dashboard.settings.aiBaseUrlLabel") }}</label>
+        <label for="ai-base-url" class="text-default text-sm font-medium">{{
+          $t("dashboard.settings.aiBaseUrlLabel")
+        }}</label>
         <UInput
           id="ai-base-url"
           v-model="baseUrlInput"
           :placeholder="selectedProvider === 'custom' ? 'https://…' : $t('dashboard.settings.aiBaseUrlPlaceholder')"
         />
-        <p v-if="customBaseUrlInvalid" class="text-red-500 text-xs">{{ $t("dashboard.settings.aiBaseUrlInvalid") }}</p>
+        <p v-if="customBaseUrlInvalid" class="text-xs text-red-500">{{ $t("dashboard.settings.aiBaseUrlInvalid") }}</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -225,25 +251,26 @@ watch(selectedProvider, (newId) => {
         >
           {{ $t("dashboard.settings.aiTestConnection") }}
         </UButton>
-        <UButton
-          color="neutral"
-          variant="ghost"
-          icon="i-lucide-trash-2"
-          :disabled="!ai.keys.value"
-          @click="clearKeys"
-        >
+        <UButton color="neutral" variant="ghost" icon="i-lucide-trash-2" :disabled="!hasAnyKey" @click="clearKeys">
           {{ $t("dashboard.settings.aiClear") }}
         </UButton>
       </div>
 
       <!-- Test result inline feedback -->
-      <div v-if="testResult" class="flex items-start gap-2 rounded-md p-2" :class="testResult.ok ? 'bg-green-50 dark:bg-green-950/30' : 'bg-red-50 dark:bg-red-950/30'">
+      <div
+        v-if="testResult"
+        class="flex items-start gap-2 rounded-md p-2"
+        :class="testResult.ok ? 'bg-green-50 dark:bg-green-950/30' : 'bg-red-50 dark:bg-red-950/30'"
+      >
         <UIcon
           :name="testResult.ok ? 'i-lucide-check-circle' : 'i-lucide-x-circle'"
           :class="testResult.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
           class="mt-0.5 size-4 shrink-0"
         />
-        <p class="text-sm" :class="testResult.ok ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'">
+        <p
+          class="text-sm"
+          :class="testResult.ok ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'"
+        >
           {{ testResult.ok ? $t("dashboard.settings.aiTestSuccess") : testResult.message }}
         </p>
       </div>

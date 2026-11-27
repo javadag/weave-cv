@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   nitro: {
-    preset: process.env.GITHUB_ACTIONS ? "vercel" : "node-server",
+    preset: process.env.VERCEL ? "vercel" : "node-server",
     typescript: {
       tsConfig: {
         compilerOptions: {
@@ -15,7 +15,7 @@ export default defineNuxtConfig({
     }
   },
   image: {
-    provider: process.env.GITHUB_ACTIONS ? "vercel" : "ipx"
+    provider: process.env.VERCEL ? "vercel" : "ipx"
   },
   modules: [
     "@nuxtjs/supabase",
@@ -83,10 +83,18 @@ export default defineNuxtConfig({
     cookieOptions: {
       maxAge: 60 * 60 * 24 * 7, // 7 days
       sameSite: "lax",
-      secure: true
+      secure: process.env.NODE_ENV === "production"
     }
   },
   routeRules: {
+    "/**": {
+      headers: {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      }
+    },
     "/editor/**": {
       ssr: false
     }
@@ -144,6 +152,6 @@ export default defineNuxtConfig({
   },
   sitemap: {
     zeroRuntime: true,
-    exclude: ["/dashboard/**", "/editor/**", "/confirm", "/reset-password", "/r/**"]
+    exclude: ["/dashboard/**", "/editor/**", "/confirm", "/reset-password", "/r/**", "/_changelog"]
   }
 })

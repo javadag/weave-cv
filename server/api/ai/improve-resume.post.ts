@@ -11,9 +11,11 @@ import {
 import { parseJsonLoose } from "../../utils/ai/json"
 import { buildImproveMessages } from "../../utils/ai/prompts/improveResume"
 import { requireAuth } from "../../utils/auth"
+import { checkRateLimit } from "../../utils/rateLimit"
 
 export default defineEventHandler(async (event) => {
-  await requireAuth(event)
+  const user = await requireAuth(event)
+  checkRateLimit(`ai-improve:${user.id}`, 20, 10 * 60 * 1000)
 
   const req = normalizeImproveRequest(await readBody(event))
 

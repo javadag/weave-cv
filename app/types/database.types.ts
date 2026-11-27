@@ -60,6 +60,7 @@ export type Database = {
     }
     Functions: {
       handle_profile: { Args: never; Returns: undefined }
+      increment_public_view_count: { Args: { resume_id: string }; Returns: undefined }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
     }

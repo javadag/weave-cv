@@ -2,24 +2,18 @@ import { serverSupabaseClient } from "#supabase/server"
 import { CURRENT_SCHEMA_VERSION } from "~/constants/config"
 import type { Json } from "~/types/database.types"
 import { migrateResumeData } from "~/utils/migrations/migrations"
-import { defineProtectedEventHandler, handleApiError } from "../../utils/api"
+import { defineProtectedEventHandler, handleApiError, requireUuidParam } from "../../utils/api"
 
-export default defineProtectedEventHandler(async (event) => {
+export default defineProtectedEventHandler(async (event, user) => {
   const client = await serverSupabaseClient(event)
-  const id = getRouterParam(event, "id")
-
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "ID is required"
-    })
-  }
+  const id = requireUuidParam(event, "id")
 
   try {
     const { data: resume, error } = await client
       .from("resumes")
       .select("*")
       .eq("id", id)
+      .eq("owner_id", user.id)
       .single()
 
     if (error) {

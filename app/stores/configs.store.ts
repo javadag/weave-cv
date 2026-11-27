@@ -1,14 +1,14 @@
 import { DEFAULT_CONFIGS } from "~/constants/default"
-import type { TConfigs } from "~/utils/schemas/configs/configs.schema"
 import { mergeConfigs } from "~/utils/configs/mergeConfigs"
+import type { TConfigs } from "~/utils/schemas/configs/configs.schema"
 
 export const useConfigsStore = defineStore("configs", {
   state: () => ({
-    configs: DEFAULT_CONFIGS
+    configs: structuredClone(DEFAULT_CONFIGS)
   }),
   actions: {
     setConfigs(value: TConfigs) {
-      this.configs = mergeConfigs(DEFAULT_CONFIGS, value)
+      this.configs = mergeConfigs(structuredClone(DEFAULT_CONFIGS), value)
     },
     updateOrder(type: "oneCol" | "twoCol", value: string[] | { left: string[]; right: string[] }) {
       this.$patch((state) => {

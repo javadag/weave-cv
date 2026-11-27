@@ -44,7 +44,7 @@ const socials = [
 <template>
   <footer class="border-default bg-default border-t">
     <div class="max-w-compact mx-auto px-6 pt-16 pb-8 lg:px-12">
-      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
           <NuxtLink to="/" class="flex items-center gap-2.5">
             <NuxtImg src="/images/logo.webp" alt="Weave CV" width="144" height="48" format="webp" class="h-9 w-auto" />

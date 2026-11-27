@@ -5,7 +5,7 @@ import Logo from "~/components/layout/Logo.vue"
 import Theme from "~/components/layout/Theme.vue"
 import UserDropdown from "~/components/layout/UserDropdown.vue"
 
-const AUTH_PAGES = new Set(["/login", "/reset-password", "/forgot-password", "/register", "/confirm-email"])
+const AUTH_PAGES = new Set(["/login", "/reset-password", "/forgot-password", "/register", "/confirm"])
 
 const user = useSupabaseUser()
 const route = useRoute()

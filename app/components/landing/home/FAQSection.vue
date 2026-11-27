@@ -55,7 +55,12 @@ function itemReveal(i: number) {
           :transition="itemReveal(i).transition.value"
           :in-view-options="itemReveal(i).inViewOptions"
         >
-          <button class="flex w-full items-center justify-between gap-4 py-5 text-left" @click="toggle(i)">
+          <button
+            type="button"
+            :aria-expanded="openIndex === i"
+            class="flex w-full items-center justify-between gap-4 py-5 text-start"
+            @click="toggle(i)"
+          >
             <span class="text-highlighted text-base font-semibold">{{ item.q }}</span>
             <UIcon
               name="i-lucide-chevron-down"
@@ -65,7 +70,7 @@ function itemReveal(i: number) {
           </button>
           <div
             class="overflow-hidden transition-all duration-300"
-            :class="openIndex === i ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'"
+            :class="openIndex === i ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'"
           >
             <p class="text-muted pb-5 text-sm leading-relaxed">{{ item.a }}</p>
           </div>

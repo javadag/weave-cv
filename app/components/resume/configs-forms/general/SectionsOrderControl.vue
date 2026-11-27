@@ -101,15 +101,25 @@ watch(
 )
 
 const updateTwoColumnSections = (_event: SortableEvent) => {
-  const rightOrder = rightColumnSectionsRef.value.map(([key]: SectionEntry) => key)
   const leftOrder = leftColumnSectionsRef.value.map(([key]: SectionEntry) => key)
+  const rightOrder = rightColumnSectionsRef.value.map(([key]: SectionEntry) => key)
+  const visibleKeys = new Set([...leftOrder, ...rightOrder])
 
-  configsStore.updateOrder("twoCol", { left: leftOrder, right: rightOrder })
+  const hiddenLeft = (configs.value.general.layout.order.twoCol.left || []).filter((id) => !visibleKeys.has(id))
+  const hiddenRight = (configs.value.general.layout.order.twoCol.right || []).filter((id) => !visibleKeys.has(id))
+
+  configsStore.updateOrder("twoCol", {
+    left: [...leftOrder, ...hiddenLeft],
+    right: [...rightOrder, ...hiddenRight]
+  })
 }
 
 const updateSingleColumnSections = (_event: SortableEvent) => {
   const singleOrder = singleColumnSectionsRef.value.map(([key]: SectionEntry) => key)
-  configsStore.updateOrder("oneCol", singleOrder)
+  const visibleKeys = new Set(singleOrder)
+  const hiddenKeys = (configs.value.general.layout.order.oneCol || []).filter((id) => !visibleKeys.has(id))
+
+  configsStore.updateOrder("oneCol", [...singleOrder, ...hiddenKeys])
 }
 </script>
 

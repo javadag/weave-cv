@@ -8,7 +8,9 @@ interface DetailConfig {
   urlTemplate?: string
 }
 
-const { personal, updatePersonal } = useResumeStore()
+const resumeStore = useResumeStore()
+const { personal } = storeToRefs(resumeStore)
+const { updatePersonal } = resumeStore
 
 const isAddingDetail = ref(false)
 const form = reactive({
@@ -62,7 +64,7 @@ const addDetail = () => {
     url
   }
 
-  updatePersonal("details", [...(personal?.details ?? []), newDetail])
+  updatePersonal("details", [...(personal.value?.details ?? []), newDetail])
   closeForm()
 }
 
@@ -74,7 +76,7 @@ const closeForm = () => {
 const resetForm = () => {
   form.value = ""
   form.type = "core"
-  form.key = ""
+  form.key = Object.keys(DETAILS_CATALOG.core)[0] || ""
 }
 </script>
 

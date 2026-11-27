@@ -14,9 +14,11 @@ const isModalOpen = ref(false)
 </script>
 
 <template>
-  <div class="max-w-6xl">
-    <div class="mb-6">
-      <h1 class="text-default text-2xl font-bold tracking-tight">{{ $t("dashboard.account.title") }}</h1>
+  <div class="mx-auto w-full max-w-3xl space-y-5">
+    <div class="border-default/60 border-b pb-5">
+      <h1 class="text-default text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+        {{ $t("dashboard.account.title") }}
+      </h1>
       <p class="text-muted mt-1 text-sm">{{ $t("dashboard.account.subtitle") }}</p>
     </div>
 
@@ -41,7 +43,7 @@ const isModalOpen = ref(false)
       </div>
     </div>
 
-    <div class="border-default bg-elevated text-muted mt-4 flex items-start gap-2.5 rounded-lg border p-4 text-sm">
+    <div class="border-default bg-elevated text-muted flex items-start gap-2.5 rounded-lg border p-4 text-sm">
       <UIcon name="i-lucide-alert-triangle" class="mt-0.5 size-4 shrink-0" />
       <p>{{ $t("dashboard.account.warningNote") }}</p>
     </div>

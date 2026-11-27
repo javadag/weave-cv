@@ -1,4 +1,6 @@
 import { Resend } from "resend"
+import { escapeHtml } from "#shared/utils/sanitize"
+import { checkRateLimit, getClientIp } from "../utils/rateLimit"
 
 type FeedbackBody = {
   type: "bug" | "feedback" | "feature"
@@ -12,30 +14,13 @@ type FeedbackBody = {
 const VALID_TYPES = new Set(["bug", "feedback", "feature"])
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-function escapeHtml(s: string) {
-  return s.replaceAll(/[&<>"']/g, (c) => {
-    switch (c) {
-      case "&": {
-        return "&amp;"
-      }
-      case "<": {
-        return "&lt;"
-      }
-      case ">": {
-        return "&gt;"
-      }
-      case '"': {
-        return "&quot;"
-      }
-      default: {
-        return "&#39;"
-      }
-    }
-  })
-}
-
 export default defineEventHandler(async (event) => {
-  const body = await readBody<FeedbackBody>(event)
+  checkRateLimit(`feedback:${getClientIp(event)}`, 5, 10 * 60 * 1000)
+
+  const body = await readBody<Partial<FeedbackBody> | null>(event)
+  if (!body || typeof body !== "object") {
+    throw createError({ statusCode: 400, statusMessage: "Invalid request body" })
+  }
 
   if (body.website && body.website.trim() !== "") {
     return { ok: true }
@@ -48,12 +33,15 @@ export default defineEventHandler(async (event) => {
   if (message.length > 5000) {
     throw createError({ statusCode: 400, statusMessage: "Message too long" })
   }
-  if (!VALID_TYPES.has(body.type)) {
+  if (!body.type || !VALID_TYPES.has(body.type)) {
     throw createError({ statusCode: 400, statusMessage: "Invalid type" })
   }
-  if (body.email && !EMAIL_RE.test(body.email)) {
+  if (body.email && (body.email.length > 320 || !EMAIL_RE.test(body.email))) {
     throw createError({ statusCode: 400, statusMessage: "Invalid email" })
   }
+
+  const safeUrl = typeof body.url === "string" ? body.url.slice(0, 500) : ""
+  const safeUserAgent = typeof body.userAgent === "string" ? body.userAgent.slice(0, 500) : ""
 
   const config = useRuntimeConfig()
 
@@ -63,12 +51,13 @@ export default defineEventHandler(async (event) => {
 
   const resend = new Resend(config.resendApiKey)
 
-  const subject = `[Weave CV ${body.type}] ${message.slice(0, 60)}`
+  const subjectLine = message.replaceAll(/[\r\n]+/g, " ").slice(0, 60)
+  const subject = `[Weave CV ${body.type}] ${subjectLine}`
   const html = `
     <p><b>Type:</b> ${escapeHtml(body.type)}</p>
     <p><b>From:</b> ${body.email ? escapeHtml(body.email) : "(anonymous)"}</p>
-    <p><b>URL:</b> ${body.url ? escapeHtml(body.url) : "-"}</p>
-    <p><b>User-Agent:</b> ${body.userAgent ? escapeHtml(body.userAgent) : "-"}</p>
+    <p><b>URL:</b> ${safeUrl ? escapeHtml(safeUrl) : "-"}</p>
+    <p><b>User-Agent:</b> ${safeUserAgent ? escapeHtml(safeUserAgent) : "-"}</p>
     <hr/>
     <pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(message)}</pre>
   `

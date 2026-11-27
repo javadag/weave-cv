@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { AutosaveContext } from "~/composables/useAutosave"
+
 const emit = defineEmits<{ (e: "saving", isSaving: boolean): void }>()
 
 const toast = useToast()
@@ -6,7 +8,8 @@ const { t } = useI18n()
 const route = useRoute()
 const id = computed(() => route.params.id as string)
 
-const { isDirty, isSaving, lastSavedAt, isOnline, hasPendingOfflineChanges, save } = useAutosave(id)
+const autosave = inject<AutosaveContext>("autosave") ?? useAutosave(id)
+const { isDirty, isSaving, lastSavedAt, isOnline, hasPendingOfflineChanges, save } = autosave
 
 // Reactive "saved X ago" label
 const lastSavedRef = ref(new Date())

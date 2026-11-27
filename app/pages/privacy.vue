@@ -56,31 +56,7 @@ watch(
   { immediate: true }
 )
 
-watch(
-  sections,
-  async (newSections) => {
-    await nextTick()
-
-    if (!newSections || newSections.length === 0) return
-
-    if (!globalThis.IntersectionObserver) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) activeSection.value = e.target.id
-        }
-      },
-      { rootMargin: "-30% 0px -60% 0px" }
-    )
-    observer.disconnect()
-    for (const s of newSections) {
-      const el = document.querySelector(`#${s.id}`)
-      if (el) observer.observe(el)
-    }
-  },
-  { immediate: true }
-)
+useSectionScrollSpy(sections, activeSection)
 </script>
 
 <template>
@@ -126,11 +102,11 @@ watch(
               v-for="(s, i) in sections"
               :key="s.id"
               :href="`#${s.id}`"
-              class="toc-link text-2sm border-l-2 py-1.5 pl-3.5 leading-snug transition-colors duration-150"
+              class="toc-link text-2sm border-s-2 py-1.5 ps-3.5 leading-snug transition-colors duration-150"
               :class="
                 activeSection === s.id
-                  ? 'border-l-primary text-primary font-semibold'
-                  : 'text-muted hover:text-highlighted border-l-transparent'
+                  ? 'border-s-primary text-primary font-semibold'
+                  : 'text-muted hover:text-highlighted border-s-transparent'
               "
             >
               <span class="me-2 text-[11px] opacity-60">{{ String(i + 1).padStart(2, "0") }}</span

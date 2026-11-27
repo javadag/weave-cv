@@ -21,7 +21,7 @@ const { data: publishData, refresh: refreshPublishState } = useFetch<{
   is_public: boolean | null
   slug: string | null
   public_view_count: number | null
-}>(`/api/resumes/${resumeId.value}`, {
+}>(() => `/api/resumes/${resumeId.value}`, {
   method: "GET",
   lazy: true,
   transform: (data: Record<string, unknown>) => ({
@@ -42,7 +42,49 @@ const publicUrl = computed(() => {
 })
 
 const isToggling = ref(false)
+const isSavingSlug = ref(false)
+const customSlug = ref("")
 const isCopied = ref(false)
+
+watch(
+  slug,
+  (val) => {
+    customSlug.value = val ?? ""
+  },
+  { immediate: true }
+)
+
+const isSlugDirty = computed(() => customSlug.value.trim() !== (slug.value ?? ""))
+
+async function handleSaveSlug() {
+  if (props.disabled || isSavingSlug.value || !isSlugDirty.value) return
+  isSavingSlug.value = true
+
+  try {
+    const updated = await $fetch<{
+      is_public: boolean
+      slug: string | null
+      public_view_count: number | null
+    }>(`/api/resumes/${resumeId.value}/publish`, {
+      method: "PATCH",
+      body: { slug: customSlug.value.trim() }
+    })
+
+    publishData.value = updated
+    toast.add({
+      title: t("editor.share.slugSaved"),
+      color: "success"
+    })
+  } catch (error) {
+    toast.add({
+      title: t("editor.share.slugError"),
+      description: error instanceof FetchError ? error.statusMessage : (error as Error).message,
+      color: "error"
+    })
+  } finally {
+    isSavingSlug.value = false
+  }
+}
 
 async function handleToggle() {
   if (props.disabled || isToggling.value) return
@@ -92,7 +134,7 @@ async function handleCopyUrl() {
 
 function openPublicPage() {
   if (publicUrl.value) {
-    open(publicUrl.value, "_blank")
+    open(publicUrl.value, "_blank", "noopener,noreferrer")
   }
 }
 
@@ -158,7 +200,8 @@ watch(modelValue, (open) => {
               icon="i-lucide-external-link"
               color="neutral"
               variant="outline"
-              :title="$t('editor.share.copyLink')"
+              :title="$t('editor.share.publicUrl')"
+              :aria-label="$t('editor.share.publicUrl')"
               @click="openPublicPage"
             />
           </div>
@@ -166,9 +209,31 @@ watch(modelValue, (open) => {
             <p v-if="isCopied" class="text-success text-xs">{{ $t("editor.share.linkCopied") }}</p>
           </Transition>
         </div>
+        <div v-if="isPublic" class="mt-4 space-y-1">
+          <label for="custom-slug-input" class="text-sm font-medium">{{ $t("editor.share.customSlugLabel") }}</label>
+          <div class="flex gap-2">
+            <UInput
+              id="custom-slug-input"
+              v-model="customSlug"
+              :placeholder="$t('editor.share.customSlugPlaceholder')"
+              class="flex-1"
+              @keyup.enter="handleSaveSlug"
+            />
+            <UButton
+              color="primary"
+              variant="soft"
+              :loading="isSavingSlug"
+              :disabled="props.disabled || isSavingSlug || !isSlugDirty"
+              @click="handleSaveSlug"
+            >
+              {{ $t("editor.share.saveSlug") }}
+            </UButton>
+          </div>
+          <p class="text-muted text-xs">{{ $t("editor.share.customSlugHint") }}</p>
+        </div>
         <div v-if="isPublic" class="text-muted mt-4 flex items-center gap-2 text-sm">
           <UIcon name="i-lucide-eye" class="size-4" />
-          <span>{{ $t("editor.share.views", { count: viewCount }) }}</span>
+          <span>{{ $t("editor.share.views", viewCount, { named: { count: viewCount } }) }}</span>
         </div>
         <template #footer>
           <div class="flex justify-end">

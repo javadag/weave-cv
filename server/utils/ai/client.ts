@@ -1,4 +1,5 @@
 import OpenAI from "openai"
+import { assertSafeExternalUrl } from "../ssrf"
 import { getAiProvider, isCustomProvider, type AiId } from "./providers"
 
 export const CALL_TIMEOUT_MS = 60_000
@@ -23,6 +24,9 @@ export function createAiClient(opts: { provider: AiId; apiKey: string; baseUrl?:
 
 export async function completeAnthropicJson(opts: CallOptions): Promise<string> {
   const cfg = getAiProvider("anthropic")
+  if (opts.baseUrl) {
+    await assertSafeExternalUrl(opts.baseUrl)
+  }
   const baseURL = (opts.baseUrl || cfg.baseURL).replace(/\/+$/, "")
   const endpoint = `${baseURL}/messages`
   const model = opts.model ?? cfg.defaultModel
@@ -83,6 +87,12 @@ export async function completeAnthropicJson(opts: CallOptions): Promise<string> 
 export async function completeJson(opts: CallOptions): Promise<string> {
   if (opts.provider === "anthropic") {
     return completeAnthropicJson(opts)
+  }
+  if (isCustomProvider(opts.provider)) {
+    if (!opts.baseUrl) {
+      throw createError({ statusCode: 400, statusMessage: "baseUrl is required for custom provider" })
+    }
+    await assertSafeExternalUrl(opts.baseUrl)
   }
   const { client, model } = createAiClient(opts)
   const completion = await client.chat.completions.create(

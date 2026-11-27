@@ -10,6 +10,9 @@ export type TResume = {
   }
   schemaVersion: number
   title: string
+  is_public?: boolean
+  slug?: string | null
+  public_view_count?: number | null
   created_at: string
   updated_at: string
 }

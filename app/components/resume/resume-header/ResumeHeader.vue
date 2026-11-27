@@ -6,6 +6,7 @@ const ChangeTemplateModal = defineAsyncComponent(() => import("./ChangeTemplateM
 const ExportModal = defineAsyncComponent(() => import("./ExportModal.vue"))
 const ShareModal = defineAsyncComponent(() => import("./ShareModal.vue"))
 const ImproveResumeU = defineAsyncComponent(() => import("./widgets/improve/ImproveResume.vue"))
+const AtsCheckModal = defineAsyncComponent(() => import("./AtsCheckModal.vue"))
 
 const saving = ref(false)
 const isTemplateModalOpen = ref(false)
@@ -13,6 +14,7 @@ const isExportModalOpen = ref(false)
 const isShareModalOpen = ref(false)
 const isHelpModalOpen = ref(false)
 const isImproveModalOpen = ref(false)
+const isAtsModalOpen = ref(false)
 
 const resumeStore = useResumeStore()
 const { title } = storeToRefs(resumeStore)
@@ -107,6 +109,21 @@ const shortcuts = [
       <UButton
         color="neutral"
         variant="ghost"
+        icon="i-lucide-shield-check"
+        :title="$t('editor.ats.title')"
+        :aria-label="$t('editor.ats.title')"
+        :ui="{
+          leadingIcon: 'size-4'
+        }"
+        @click="
+          () => {
+            isAtsModalOpen = true
+          }
+        "
+      />
+      <UButton
+        color="neutral"
+        variant="ghost"
         icon="i-lucide-sparkles"
         :title="$t('editor.improve.title')"
         :ui="{
@@ -178,6 +195,7 @@ const shortcuts = [
     <ExportModal v-model="isExportModalOpen" :disabled="saving" />
     <ShareModal v-model="isShareModalOpen" :disabled="saving" />
     <ImproveResumeU v-model="isImproveModalOpen" />
+    <AtsCheckModal v-model="isAtsModalOpen" />
     <UModal v-model:open="isHelpModalOpen" :title="$t('editor.tour.help')">
       <template #content>
         <div class="p-6">

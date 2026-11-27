@@ -1,4 +1,5 @@
 import { computed, unref, type MaybeRef } from "vue"
+import { sanitizeLinkUrl } from "#shared/utils/sanitize"
 
 export function useLinkConfigs(url?: MaybeRef<string | undefined>) {
   const configsStore = useConfigsStore()
@@ -6,18 +7,15 @@ export function useLinkConfigs(url?: MaybeRef<string | undefined>) {
 
   const linksConfig = computed(() => configs.value.general.links)
 
-  const urlRef = computed(() => unref(url))
+  const safeUrl = computed(() => sanitizeLinkUrl(unref(url)))
 
-  const isLink = computed(() => {
-    const urlValue = urlRef.value
-    return !!urlValue && urlValue.trim() !== ""
-  })
+  const isLink = computed(() => Boolean(safeUrl.value))
 
   const linkAttributes = computed(() => {
-    if (!isLink.value) return {}
+    if (!safeUrl.value) return {}
 
     return {
-      href: urlRef.value,
+      href: safeUrl.value,
       target: "_blank",
       rel: "noopener noreferrer"
     }

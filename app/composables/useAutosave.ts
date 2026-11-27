@@ -1,8 +1,39 @@
 import { onBeforeRouteLeave } from "vue-router"
+import type { TConfigs } from "~/utils/schemas/configs/configs.schema"
+import type { TCoreSections, TPersonalContent } from "~/utils/schemas/content.schema"
 
 const SAVE_DEBOUNCE_MS = 2 * 1000
 const AUTOSAVE_INTERVAL_MS = 30 * 1000
 const storageKey = (id: string) => `autosave_${id}`
+
+interface OfflineDraft {
+  payload: {
+    title: string
+    content: { personal: TPersonalContent | null; core: TCoreSections | null }
+    configs: TConfigs
+  }
+  savedAt: string
+}
+
+function safeGetOfflineDraft(id: string): OfflineDraft | null {
+  try {
+    const raw = localStorage.getItem(storageKey(id))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<OfflineDraft>
+    if (!parsed?.payload || typeof parsed.savedAt !== "string") return null
+    return parsed as OfflineDraft
+  } catch {
+    return null
+  }
+}
+
+function safeRemoveOfflineDraft(id: string): void {
+  try {
+    localStorage.removeItem(storageKey(id))
+  } catch {
+    // Ignore storage errors (private mode / restricted storage)
+  }
+}
 
 export function useAutosave(resumeId: Ref<string>) {
   const resumeStore = useResumeStore()
@@ -19,6 +50,7 @@ export function useAutosave(resumeId: Ref<string>) {
   const hasPendingOfflineChanges = ref(false)
 
   let revision = 0
+  let isHydratingOffline = false
   let saveTimer: ReturnType<typeof setTimeout> | null = null
   let saveTail: Promise<boolean> = Promise.resolve(true)
 
@@ -28,21 +60,22 @@ export function useAutosave(resumeId: Ref<string>) {
     configs: configs.value
   })
 
-  const runSave = async (): Promise<boolean> => {
+  const runSave = async (targetId: string, payload: ReturnType<typeof getPayload>, savedRevision: number): Promise<boolean> => {
+    if (!targetId) return false
     isSaving.value = true
-    const savedRevision = revision
     try {
-      await $fetch(`/api/resumes/${resumeId.value}`, {
+      await $fetch(`/api/resumes/${targetId}`, {
         method: "PUT",
-        body: getPayload()
+        body: payload
       })
-      // Only treat the save as done if nothing changed while it was in flight,
-      // otherwise a stale response would clear the dirty flag for newer edits.
-      if (revision === savedRevision) {
+      // Only clear dirty/offline state if we're still on the same resume and nothing changed while in flight
+      if (resumeId.value === targetId && revision === savedRevision) {
         isDirty.value = false
         lastSavedAt.value = new Date()
-        localStorage.removeItem(storageKey(resumeId.value))
+        safeRemoveOfflineDraft(targetId)
         hasPendingOfflineChanges.value = false
+      } else if (resumeId.value !== targetId) {
+        safeRemoveOfflineDraft(targetId)
       }
       return true
     } catch {
@@ -54,22 +87,62 @@ export function useAutosave(resumeId: Ref<string>) {
 
   // Serialize saves so concurrent requests can never drop newer changes.
   const saveToServer = (): Promise<boolean> => {
+    const targetId = resumeId.value
+    const payload = getPayload()
+    const savedRevision = revision
     const tail = saveTail
     const result = (async () => {
       await tail
-      return runSave()
+      return runSave(targetId, payload, savedRevision)
     })()
     saveTail = result
     return result
   }
 
   const saveOffline = () => {
-    localStorage.setItem(
-      storageKey(resumeId.value),
-      JSON.stringify({ payload: getPayload(), savedAt: new Date().toISOString() })
-    )
+    try {
+      localStorage.setItem(
+        storageKey(resumeId.value),
+        JSON.stringify({ payload: getPayload(), savedAt: new Date().toISOString() })
+      )
+      hasPendingOfflineChanges.value = true
+      isDirty.value = false
+    } catch {
+      // QuotaExceededError or disabled storage — keep isDirty true so user knows changes aren't persisted
+    }
+  }
+
+  const restoreOfflineDraft = (serverUpdatedAt?: string | null): void => {
+    const draft = safeGetOfflineDraft(resumeId.value)
+    if (!draft) return
+
+    const draftTime = Date.parse(draft.savedAt)
+    const serverTime = serverUpdatedAt ? Date.parse(serverUpdatedAt) : 0
+
+    if (!Number.isNaN(draftTime) && !Number.isNaN(serverTime) && draftTime <= serverTime) {
+      safeRemoveOfflineDraft(resumeId.value)
+      hasPendingOfflineChanges.value = false
+      return
+    }
+
+    isHydratingOffline = true
+    if (draft.payload.content?.personal) {
+      resumeStore.setContent({
+        personal: draft.payload.content.personal,
+        core: draft.payload.content.core ?? {}
+      })
+    }
+    if (draft.payload.configs) {
+      configsStore.setConfigs(draft.payload.configs)
+    }
+    if (typeof draft.payload.title === "string") {
+      resumeStore.setTitle(draft.payload.title)
+    }
     hasPendingOfflineChanges.value = true
-    isDirty.value = false
+    isDirty.value = true
+    nextTick(() => {
+      isHydratingOffline = false
+    })
   }
 
   const backgroundSave = async (shouldShowSyncToast = false) => {
@@ -84,34 +157,38 @@ export function useAutosave(resumeId: Ref<string>) {
     }
   }
 
+  const clearSaveTimer = () => {
+    if (!saveTimer) return
+    clearTimeout(saveTimer)
+    saveTimer = null
+  }
+
   const scheduleSave = (delay = SAVE_DEBOUNCE_MS) => {
-    if (saveTimer) clearTimeout(saveTimer)
+    clearSaveTimer()
     saveTimer = setTimeout(() => {
       saveTimer = null
-      backgroundSave()
+      void backgroundSave()
     }, delay)
   }
 
   const flushPendingSave = () => {
-    if (saveTimer) {
-      clearTimeout(saveTimer)
-      saveTimer = null
-    }
-    backgroundSave()
+    clearSaveTimer()
+    return backgroundSave()
   }
 
-  // Called by the save button — always saves current state
+  // Called by the save button / Ctrl+S — cancels any pending debounce and saves current state
   const save = async (): Promise<boolean> => {
+    clearSaveTimer()
     if (isOnline.value) return saveToServer()
     saveOffline()
     return false
   }
 
-  // Track dirty state — skip changes from initial store population
+  // Track dirty state — skip changes from initial store population or offline draft hydration
   watch(
     [title, personal, core, configs],
     () => {
-      if (!initialized.value) return
+      if (!initialized.value || isHydratingOffline) return
       revision++
       isDirty.value = true
       scheduleSave()
@@ -120,22 +197,36 @@ export function useAutosave(resumeId: Ref<string>) {
   )
 
   onMounted(() => {
-    if (localStorage.getItem(storageKey(resumeId.value))) {
+    if (safeGetOfflineDraft(resumeId.value)) {
       hasPendingOfflineChanges.value = true
     }
   })
 
+  onUnmounted(() => {
+    clearSaveTimer()
+  })
+
   // Best-effort save before navigating away inside the app
-  onBeforeRouteLeave(() => {
-    flushPendingSave()
+  onBeforeRouteLeave(async () => {
+    await flushPendingSave()
   })
 
   // Safety net / retry for saves that fail or slip through the watcher
-  useIntervalFn(() => backgroundSave(), AUTOSAVE_INTERVAL_MS)
+  useIntervalFn(() => void backgroundSave(), AUTOSAVE_INTERVAL_MS)
 
   watch(isOnline, (online, wasOnline) => {
-    if (online && !wasOnline) backgroundSave(true)
+    if (online && !wasOnline) void backgroundSave(true)
   })
 
-  return { isDirty, isSaving, lastSavedAt, isOnline, hasPendingOfflineChanges, save }
+  return {
+    isDirty,
+    isSaving,
+    lastSavedAt,
+    isOnline,
+    hasPendingOfflineChanges,
+    save,
+    restoreOfflineDraft
+  }
 }
+
+export type AutosaveContext = ReturnType<typeof useAutosave>

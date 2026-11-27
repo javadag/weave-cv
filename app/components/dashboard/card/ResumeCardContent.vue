@@ -1,29 +1,26 @@
 <script setup lang="ts">
-import type { TResume } from "~/types/resume.types";
-import MiniResumePreview from "./MiniResumePreview.vue";
+import type { TResume } from "~/types/resume.types"
+import MiniResumePreview from "./MiniResumePreview.vue"
 
 interface Props {
   resume: TResume
 }
 
 const props = defineProps<Props>()
-
-const { language } = useLocaleInfo()
-
-const formatDate = (dateString: string | null) => {
-  if (!dateString) return ""
-  return new Date(dateString).toLocaleDateString(language.value, {
-    year: "numeric",
-    month: "short",
-    day: "numeric"
-  })
-}
 </script>
+
 <template>
-  <div class="flex h-full min-h-65 flex-col gap-3">
+  <div class="bg-muted/40 relative h-56 overflow-hidden p-2.5">
+    <div
+      v-if="props.resume.is_public"
+      class="bg-default/90 absolute inset-e-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border border-emerald-500/25 px-2 py-0.5 text-[11px] font-medium text-emerald-600 shadow-xs backdrop-blur-sm dark:text-emerald-400"
+    >
+      <UIcon name="i-lucide-globe" class="size-3" />
+      <span>{{ props.resume.public_view_count ?? 0 }}</span>
+    </div>
     <ULink
       :to="`/editor/${props.resume.id}`"
-      class="hover:border-primary border-muted/20 flex flex-1 cursor-pointer flex-col overflow-hidden rounded-lg border shadow-sm duration-300"
+      class="border-default/60 block h-full w-full cursor-pointer overflow-hidden rounded-lg border shadow-xs transition-transform duration-200 group-hover:scale-[1.015]"
     >
       <MiniResumePreview
         :resume-id="props.resume.id"
@@ -33,11 +30,5 @@ const formatDate = (dateString: string | null) => {
         :resume-title="props.resume.title"
       />
     </ULink>
-    <div class="text-muted mt-auto mb-0 flex flex-wrap items-center justify-between gap-1.5 text-xs">
-      <span>{{ $t("resumeCard.createdAt", { date: formatDate(props.resume.created_at) }) }}</span>
-      <span v-if="props.resume.updated_at !== props.resume.created_at">
-        {{ $t("resumeCard.updatedAt", { date: formatDate(props.resume.updated_at) }) }}
-      </span>
-    </div>
   </div>
 </template>

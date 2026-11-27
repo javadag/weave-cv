@@ -37,26 +37,31 @@ export function reconcileSectionsOrder(templateOrder: Order, currentOrder: Order
     byType.set(type, list)
   }
 
-  const used = new Set<string>()
-  const expand = (entry: string): string[] => {
+  const usedOneCol = new Set<string>()
+  const usedTwoCol = new Set<string>()
+  const expand = (entry: string, targetSet: Set<string>): string[] => {
     const type = getSectionType(entry)
     const ids = byType.get(type) ?? []
-    for (const id of ids) used.add(id)
+    for (const id of ids) targetSet.add(id)
     return ids
   }
 
-  const oneCol = templateOrder.oneCol.flatMap((entry) => expand(entry))
-  const left = templateOrder.twoCol.left.flatMap((entry) => expand(entry))
-  const right = templateOrder.twoCol.right.flatMap((entry) => expand(entry))
+  const oneCol = templateOrder.oneCol.flatMap((entry) => expand(entry, usedOneCol))
+  const left = templateOrder.twoCol.left.flatMap((entry) => expand(entry, usedTwoCol))
+  const right = templateOrder.twoCol.right.flatMap((entry) => expand(entry, usedTwoCol))
 
   const leftSet = new Set(currentOrder.twoCol.left)
 
   for (const id of orderedUserIds) {
-    if (used.has(id)) continue
-    used.add(id)
-    if (leftSet.has(id)) left.push(id)
-    else right.push(id)
-    oneCol.push(id)
+    if (!usedOneCol.has(id)) {
+      usedOneCol.add(id)
+      oneCol.push(id)
+    }
+    if (!usedTwoCol.has(id)) {
+      usedTwoCol.add(id)
+      if (leftSet.has(id)) left.push(id)
+      else right.push(id)
+    }
   }
 
   return {

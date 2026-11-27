@@ -18,24 +18,44 @@ const loading = ref(false)
 const formError = ref("")
 
 let authListener: ReturnType<typeof supabase.auth.onAuthStateChange> | null = null
+let initTimeout: ReturnType<typeof setTimeout> | null = null
+
+const clearInitTimeout = () => {
+  if (!initTimeout) return
+  clearTimeout(initTimeout)
+  initTimeout = null
+}
 
 onMounted(() => {
   const isArrivedWithCode = !!route.query.code
 
   authListener = supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY" || (event === "INITIAL_SESSION" && session && isArrivedWithCode)) {
-      status.value = "ready"
-    }
+    if (event !== "PASSWORD_RECOVERY" && !(event === "INITIAL_SESSION" && session && isArrivedWithCode)) return
+    clearInitTimeout()
+    status.value = "ready"
   })
 
-  const queryError = (route.query.error_description as string) || (route.query.error as string) || ""
-  if (queryError) {
-    errorDescription.value = queryError
+  const hashParams = route.hash
+    ? Object.fromEntries(new URLSearchParams(route.hash.startsWith("#") ? route.hash.slice(1) : route.hash))
+    : {}
+  const authError =
+    (route.query.error_description as string) ||
+    (route.query.error as string) ||
+    (hashParams.error_description as string) ||
+    (hashParams.error as string) ||
+    ""
+  if (authError) {
+    errorDescription.value = authError
     status.value = "error"
     return
   }
 
   if (isArrivedWithCode) {
+    initTimeout = setTimeout(() => {
+      if (status.value !== "initializing") return
+      errorDescription.value = t("resetPassword.expiredSubtitle")
+      status.value = "error"
+    }, 10_000)
     return
   }
 
@@ -44,6 +64,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  clearInitTimeout()
   authListener?.data.subscription.unsubscribe()
 })
 
@@ -64,15 +85,20 @@ const submit = async () => {
   loading.value = true
   formError.value = ""
 
-  const { error: updateError } = await supabase.auth.updateUser({
-    password: formState.password
-  })
+  try {
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: formState.password
+    })
 
-  loading.value = false
-  if (updateError) {
-    formError.value = updateError.message
-  } else {
-    await navigateTo("/dashboard")
+    if (updateError) {
+      formError.value = updateError.message
+    } else {
+      await navigateTo("/dashboard")
+    }
+  } catch {
+    formError.value = t("common.error")
+  } finally {
+    loading.value = false
   }
 }
 </script>

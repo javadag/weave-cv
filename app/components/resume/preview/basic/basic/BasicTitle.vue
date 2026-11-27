@@ -33,7 +33,7 @@ const baseTextStyles = computed<CSSProperties>(() => ({
   overflowWrap: "break-word",
   fontWeight: titleConfigs.value.fontWeight,
   fontSize: `${typography.value.fontSize * titleConfigs.value.fontSizeMultiplier}pt`,
-  fontCase: titleConfigs.value.fontCase,
+  textTransform: titleConfigs.value.fontCase,
   fontStyle: titleConfigs.value.fontStyle
 }))
 

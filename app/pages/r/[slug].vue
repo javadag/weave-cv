@@ -22,9 +22,13 @@ const {
   data: resume,
   pending,
   error
-} = useFetch<PublicResumeResponse>(`/api/resumes/public/${slug.value}`, {
+} = await useFetch<PublicResumeResponse>(() => `/api/resumes/public/${slug.value}`, {
   method: "GET",
-  key: `public-resume-${slug.value}`
+  key: () => `public-resume-${slug.value}`
+})
+
+const notFound = computed(() => {
+  return error.value && (error.value as { statusCode?: number }).statusCode === 404
 })
 
 const personName = computed(() => {
@@ -45,16 +49,16 @@ useSeoMeta({
   ogDescription: () =>
     personRole.value ? `${personName.value} — ${personRole.value}` : `View this professional resume on Weave CV`,
   ogType: "profile",
-  ogUrl: () => `/r/${slug.value}`,
+  ogUrl: () => `https://weavecv.app/r/${slug.value}`,
   twitterTitle: () => (personName.value ? t("publicResume.seoTitle", { name: personName.value }) : "Resume — Weave CV"),
   twitterDescription: () =>
     personRole.value ? `${personName.value} — ${personRole.value}` : `View this professional resume on Weave CV`,
-  robots: "index, follow"
+  robots: () => (notFound.value || error.value ? "noindex, nofollow" : "index, follow")
 })
 
-useHead({
+useHead(() => ({
   link: [{ rel: "canonical", href: `https://weavecv.app/r/${slug.value}` }]
-})
+}))
 
 const resumeStore = useResumeStore()
 const configsStore = useConfigsStore()
@@ -71,7 +75,9 @@ watchEffect(() => {
   })
   resumeStore.setTitle(resume.value.title)
   configsStore.setConfigs(resume.value.configs)
-  loadFont(configs.value.general.typography.fontFamily)
+  if (import.meta.client) {
+    loadFont(configs.value.general.typography.fontFamily)
+  }
 })
 
 // Scale the preview to fit the container, capped at 1 (never scale up)
@@ -84,9 +90,11 @@ const fitScale = computed(() => {
   return Math.min(wrapperWidth.value / paperPxWidth, 1)
 })
 
-const notFound = computed(() => {
-  return error.value && (error.value as { statusCode?: number }).statusCode === 404
-})
+const handlePrint = () => {
+  if (import.meta.client) {
+    print()
+  }
+}
 </script>
 
 <template>
@@ -105,9 +113,20 @@ const notFound = computed(() => {
       </UButton>
     </div>
     <template v-else-if="resume">
-      <div class="flex flex-1 justify-center overflow-auto p-2 md:p-4">
+      <div
+        class="border-default/50 bg-default/90 sticky top-0 z-20 flex w-full items-center justify-between border-b px-4 py-2.5 backdrop-blur-md print:hidden"
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="text-default truncate text-sm font-semibold">{{ personName || resume.title }}</span>
+          <span v-if="personRole" class="text-muted hidden truncate text-xs sm:inline">— {{ personRole }}</span>
+        </div>
+        <UButton color="primary" variant="soft" size="sm" icon="i-lucide-printer" @click="handlePrint">
+          {{ $t("publicResume.printPdf") }}
+        </UButton>
+      </div>
+      <div class="flex flex-1 justify-center overflow-auto p-2 md:p-4 print:overflow-visible print:p-0">
         <ClientOnly>
-          <div ref="previewWrapper" class="flex w-full justify-center overflow-hidden">
+          <div ref="previewWrapper" class="flex w-full justify-center overflow-hidden print:overflow-visible">
             <ResumePreview :scale="fitScale" />
           </div>
           <template #fallback>
@@ -117,7 +136,9 @@ const notFound = computed(() => {
           </template>
         </ClientOnly>
       </div>
-      <div class="border-default/50 text-muted flex items-center justify-center gap-1 border-t px-4 py-3 text-xs">
+      <div
+        class="border-default/50 text-muted flex items-center justify-center gap-1 border-t px-4 py-3 text-xs print:hidden"
+      >
         <span>{{ $t("publicResume.madeWith") }}</span>
         <span class="text-primary">♥</span>
         <NuxtLink to="/" class="text-primary hover:underline">
@@ -131,3 +152,25 @@ const notFound = computed(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+@media print {
+  :deep(#resumePages) {
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  :deep(.resumePage) {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  :deep(.resumePage:last-child) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
+</style>

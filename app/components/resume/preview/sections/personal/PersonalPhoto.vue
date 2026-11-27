@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CSSProperties } from "vue"
+import { sanitizePhotoUrl } from "#shared/utils/sanitize"
 
 const props = defineProps<{
   url: string
@@ -8,6 +9,8 @@ const props = defineProps<{
   borderWidth: number
   borderColor: string
 }>()
+
+const safeUrl = computed(() => sanitizePhotoUrl(props.url))
 
 const styles = computed<CSSProperties>(() => ({
   width: `${props.size}px`,
@@ -21,5 +24,5 @@ const styles = computed<CSSProperties>(() => ({
 </script>
 
 <template>
-  <img v-if="url" :src="url" :style="styles" alt="" />
+  <img v-if="safeUrl" :src="safeUrl" :style="styles" alt="" />
 </template>

@@ -1,32 +1,35 @@
 import { serverSupabaseClient } from "#supabase/server"
-import { defineProtectedEventHandler } from "../../utils/api"
+import { defineProtectedEventHandler, handleApiError, requireUuidParam } from "../../utils/api"
 
-export default defineProtectedEventHandler(async (event) => {
-  const id = getRouterParam(event, "id")
+export default defineProtectedEventHandler(async (event, user) => {
+  const id = requireUuidParam(event, "id")
 
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "ID is required"
-    })
-  }
+  try {
+    const client = await serverSupabaseClient(event)
 
-  const client = await serverSupabaseClient(event)
+    const { error: deleteError } = await client
+      .from("resumes")
+      .delete()
+      .eq("id", id)
+      .eq("owner_id", user.id)
+      .select("id")
+      .single()
 
-  const { error: deleteError } = await client.from("resumes").delete().eq("id", id)
-
-  if (deleteError) {
-    if (deleteError.code === "PGRST116") {
+    if (deleteError) {
+      if (deleteError.code === "PGRST116") {
+        throw createError({
+          statusCode: 404,
+          statusMessage: "Resume not found"
+        })
+      }
       throw createError({
-        statusCode: 404,
-        statusMessage: "Resume not found"
+        statusCode: 500,
+        statusMessage: "Failed to delete resume"
       })
     }
-    throw createError({
-      statusCode: 500,
-      statusMessage: deleteError.message || "Failed to delete resume"
-    })
-  }
 
-  return { success: true, id }
+    return { success: true, id }
+  } catch (error) {
+    handleApiError(error)
+  }
 })

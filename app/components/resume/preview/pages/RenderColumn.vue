@@ -16,23 +16,20 @@ const { configs } = storeToRefs(configsStore)
 const layout = computed(() => configs.value.general.layout)
 const colors = computed(() => configs.value.general.colors)
 
-const bothColumnColors = computed(() =>
-  getColumnColors(colors.value, layout.value.personalPosition, layout.value.rtl)
-)
+const bothColumnColors = computed(() => getColumnColors(colors.value, layout.value.personalPosition, layout.value.rtl))
 const columnColors = computed<ColumnColorsContext>(() =>
   side === "left" ? bothColumnColors.value.left : bothColumnColors.value.right
 )
-const hasUniformBackground = computed(() =>
-  bothColumnColors.value.left.bgColor === bothColumnColors.value.right.bgColor ||
-  layout.value.personalPosition === "top"
+const hasUniformBackground = computed(
+  () =>
+    bothColumnColors.value.left.bgColor === bothColumnColors.value.right.bgColor ||
+    layout.value.personalPosition === "top"
 )
 
 const columnStyles = computed<CSSProperties>(() => {
   const isSideLayout = layout.value.personalPosition === "left" || layout.value.personalPosition === "right"
-  const widthConfig = layout.value.rtl
-    ? { left: layout.value.columnsWidth.right, right: layout.value.columnsWidth.left }
-    : { left: layout.value.columnsWidth.left, right: layout.value.columnsWidth.right }
-  const width = side === "left" ? widthConfig.left : widthConfig.right
+  // RenderPage applies direction: rtl which already flips flex order, so keep side widths aligned with their columns
+  const width = side === "left" ? layout.value.columnsWidth.left : layout.value.columnsWidth.right
 
   const verticalPadding = isSideLayout ? calculateHeaderMargin(layout.value.verticalMargin) : 0
   const horizontalPadding = isSideLayout ? layout.value.horizontalMargin : 0

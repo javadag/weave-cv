@@ -34,9 +34,11 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <div class="max-w-6xl">
-    <div class="mb-6">
-      <h1 class="text-default text-2xl font-bold tracking-tight">{{ $t("dashboard.profile.title") }}</h1>
+  <div class="mx-auto w-full max-w-3xl space-y-5">
+    <div class="border-default/60 border-b pb-5">
+      <h1 class="text-default text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+        {{ $t("dashboard.profile.title") }}
+      </h1>
       <p class="text-muted mt-1 text-sm">{{ $t("dashboard.profile.subtitle") }}</p>
     </div>
 
@@ -60,7 +62,7 @@ const fields = computed(() => [
       </div>
     </UCard>
 
-    <div class="text-dimmed mt-3 flex items-center gap-1.5 text-xs">
+    <div class="text-dimmed flex items-center gap-1.5 text-xs">
       <UIcon name="i-lucide-lock" class="size-3.5" />
       {{ $t("dashboard.profile.readOnlyNote") }}
     </div>

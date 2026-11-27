@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { FetchError } from "ofetch"
 import type { TResume } from "~/types/resume.types"
+import { fromJsonResume, isJsonResumeFormat } from "~/utils/jsonResume"
 import { extractTextFromPdf } from "~/utils/pdfImport/extractText"
 
 interface Props {
@@ -14,6 +15,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const ai = useAiProvider()
 const jsonInputRef = ref<HTMLInputElement | null>(null)
 const pdfInputRef = ref<HTMLInputElement | null>(null)
 const isImporting = ref(false)
@@ -64,14 +66,19 @@ const handleJsonChange = async (event: Event) => {
     const text = await file.text()
     const data = JSON.parse(text)
 
-    if (!data.title || !data.content || !data.configs) {
+    let payload: { title: string; content: unknown; configs: unknown }
+    if (isJsonResumeFormat(data)) {
+      payload = fromJsonResume(data)
+    } else if (data?.title && data.content && data.configs) {
+      payload = { title: data.title, content: data.content, configs: data.configs }
+    } else {
       throw new Error(t("importResume.errorInvalidJson"))
     }
 
-    const resume = await createResume({ title: data.title, content: data.content, configs: data.configs })
+    const resume = await createResume(payload)
     toast.add({
       title: t("importResume.successTitle"),
-      description: t("importResume.jsonSuccessDesc", { title: data.title }),
+      description: t("importResume.jsonSuccessDesc", { title: payload.title }),
       color: "success"
     })
     emit("created", resume)
@@ -95,9 +102,18 @@ const handlePdfChange = async (event: Event) => {
       throw new Error(t("importResume.errorPdfNoText"))
     }
 
+    const aiKeys = ai.keys.value
     const parsed = await $fetch<{ title: string; content: unknown; configs: unknown }>("/api/ai/parse-resume", {
       method: "POST",
-      body: { text }
+      body: {
+        text,
+        ...(aiKeys?.key && {
+          provider: aiKeys.provider,
+          apiKey: aiKeys.key,
+          model: aiKeys.model,
+          baseUrl: aiKeys.baseUrl
+        })
+      }
     })
 
     const resume = await createResume(parsed)

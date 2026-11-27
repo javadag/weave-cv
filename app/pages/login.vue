@@ -112,7 +112,7 @@ const signInWithPassword = async () => {
               $t("auth.login.orContinueWith")
             }}</span>
           </div>
-          <GoogleSignIn />
+          <GoogleSignIn @error="(msg: string) => (error = msg)" />
           <GitHubSignIn @error="(msg: string) => (error = msg)" />
         </UForm>
       </UCard>

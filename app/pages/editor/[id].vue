@@ -30,6 +30,9 @@ const { setConfigs } = configsStore
 const { canUndo, canRedo, undo, redo } = useUndoRedo()
 provide("undoRedo", { canUndo, canRedo, undo, redo })
 
+const autosave = useAutosave(id)
+provide("autosave", autosave)
+
 const pageTitle = computed(() => {
   return resumeStore.title ? t("seo.editor.titleEdit", { title: resumeStore.title }) : t("seo.editor.titleDefault")
 })
@@ -45,12 +48,13 @@ useSeoMeta({
   robots: "noindex, nofollow"
 })
 
-const { pending } = useFetch<Tables<"resumes">>(`/api/resumes/${id.value}`, {
+const { pending } = useFetch<Tables<"resumes">>(() => `/api/resumes/${id.value}`, {
   method: "GET",
   lazy: true,
   onResponse: ({ response }) => {
+    if (!response.ok) return
     const data = response._data
-    if (!data) return
+    if (!data?.content || !data?.configs) return
 
     const content = data.content as { personal: TPersonalContent; core: TCoreSections }
     const resumeConfigs = data.configs as TConfigs
@@ -58,6 +62,7 @@ const { pending } = useFetch<Tables<"resumes">>(`/api/resumes/${id.value}`, {
     setContent({ personal: content.personal, core: content.core })
     setConfigs(resumeConfigs)
     setTitle(data.title)
+    autosave.restoreOfflineDraft(data.updated_at)
   }
 })
 
@@ -119,7 +124,7 @@ watch([pending, isDesktop], ([p, isDesk]) => {
   }
 })
 
-useEditorKeyboardShortcuts({ canUndo, canRedo, undo, redo })
+useEditorKeyboardShortcuts({ canUndo, canRedo, undo, redo }, autosave)
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 import { serverSupabaseServiceRole } from "#supabase/server"
 import { CURRENT_SCHEMA_VERSION } from "~/constants/config"
 import { migrateResumeData } from "~/utils/migrations/migrations"
-import { checkRateLimit } from "../../../utils/rateLimit"
+import { checkRateLimit, getClientIp } from "../../../utils/rateLimit"
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, "slug")
@@ -10,9 +10,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: "Slug is required" })
   }
 
-  const forwarded = getHeader(event, "x-forwarded-for") || ""
-  const ip = forwarded.split(",")[0]!.trim() || getHeader(event, "x-real-ip") || "unknown"
-  checkRateLimit(`public-resume:${slug}:${ip}`, 100, 60_000)
+  checkRateLimit(`public-resume:${slug}:${getClientIp(event)}`, 100, 60_000)
 
   try {
     const client = serverSupabaseServiceRole(event)
@@ -30,15 +28,24 @@ export default defineEventHandler(async (event) => {
 
     const migrationResult = migrateResumeData(resume.schemaVersion as number, resume.configs, resume.content)
 
-    client
-      .from("resumes")
-      .update({
-        public_view_count: ((resume.public_view_count as number) || 0) + 1
-      })
-      .eq("id", resume.id)
-      .then(({ error: updateErr }) => {
-        if (updateErr) console.error("Failed to increment view count:", updateErr)
-      })
+    const incrementPromise = (async () => {
+      // Prefer atomic RPC (added in migration 20261127000000_p1_fixes.sql); fall back cleanly if not yet migrated
+      const { error: rpcErr } = await client.rpc("increment_public_view_count", { resume_id: resume.id })
+      if (!rpcErr) return
+      const { error: updateErr } = await client
+        .from("resumes")
+        .update({
+          public_view_count: ((resume.public_view_count as number) || 0) + 1
+        })
+        .eq("id", resume.id)
+      if (updateErr) console.error("Failed to increment view count:", updateErr)
+    })()
+
+    if (typeof event.waitUntil === "function") {
+      event.waitUntil(incrementPromise)
+    } else {
+      await incrementPromise
+    }
 
     const { owner_id: _ownerId, ...safeResume } = resume
 

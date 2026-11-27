@@ -82,9 +82,6 @@ const orderedSections = computed(() => {
   }
 })
 
-const renderSection = (sectionId: string, section: TCoreSection) =>
-  h(SectionForm, { sectionId, sectionType: section.type, section })
-
 const isOrderPanelOpen = ref(false)
 
 const { isAllCollapsed, toggle: toggleCollapse } = useSectionsCollapse()
@@ -131,7 +128,13 @@ const { isAllCollapsed, toggle: toggleCollapse } = useSectionsCollapse()
       </UCollapsible>
       <div class="flex flex-col gap-3">
         <PersonalSectionForm v-if="personal" :section="personal" />
-        <component :is="() => renderSection(key, section)" v-for="[key, section] in orderedSections" :key="key" />
+        <SectionForm
+          v-for="[key, section] in orderedSections"
+          :key="key"
+          :section-id="key"
+          :section-type="section.type"
+          :section="section"
+        />
       </div>
     </div>
   </div>

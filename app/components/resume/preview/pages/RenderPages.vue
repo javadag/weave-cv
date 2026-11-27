@@ -24,7 +24,10 @@ const personalHeader = computed(() => (isTopPersonal.value && props.pages[0] ? f
     <RenderPage v-for="(page, pageIndex) in pages" :key="pageIndex">
       <component :is="personalHeader!.component" v-if="personalHeader && pageIndex === 0" />
       <RenderContent :is-first-page="pageIndex === 0">
-        <template v-for="(section, sectionIndex) in page" :key="sectionIndex">
+        <template
+          v-for="(section, sectionIndex) in page"
+          :key="isSingleBlock(section) ? section.block.id : `two-col-${pageIndex}-${sectionIndex}`"
+        >
           <template v-if="shouldRenderSection(section, isTopPersonal, pageIndex === 0) && hasContent(section)">
             <component :is="section.block.component" v-if="isSingleBlock(section)" />
             <TwoColumnSection

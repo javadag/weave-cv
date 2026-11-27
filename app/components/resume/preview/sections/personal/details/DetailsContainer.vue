@@ -9,9 +9,10 @@ interface Props {
 }
 const props = defineProps<Props>()
 
-const { configs } = useConfigsStore()
+const configsStore = useConfigsStore()
+const { configs } = storeToRefs(configsStore)
 
-const personalConfigs = computed(() => configs.personal)
+const personalConfigs = computed(() => configs.value.personal)
 const detailsVariant = computed(() => personalConfigs.value.details.variant)
 
 const layoutMode = computed(() => {

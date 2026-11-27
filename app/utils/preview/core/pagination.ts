@@ -1,5 +1,6 @@
 import {
   createPageHeightCalculator,
+  isSpace,
   shouldHandleHeading,
   shouldSkipSpace,
   totalHeight,
@@ -96,14 +97,27 @@ function processTwoColumn(
     isTopPersonal: config.isTopPersonal
   })
 
-  while (leftState.ids.length > 0 || rightState.ids.length > 0) {
-    const pageHeightLimit = getPageHeightLimit(isFirstPage)
+  const MAX_PAGES = 100
 
+  while (leftState.ids.length > 0 || rightState.ids.length > 0) {
+    if (pages.length >= MAX_PAGES) break
+
+    const leftElement = leftState.ids.length > 0 ? blocks.get(leftState.ids[0]!) : undefined
+    // Guard against missing block IDs stalling the loop indefinitely
+    if (leftState.ids.length > 0 && !leftElement) {
+      leftState.ids.shift()
+      continue
+    }
+
+    const rightElement = rightState.ids.length > 0 ? blocks.get(rightState.ids[0]!) : undefined
+    if (rightState.ids.length > 0 && !rightElement) {
+      rightState.ids.shift()
+      continue
+    }
+
+    const pageHeightLimit = getPageHeightLimit(isFirstPage)
     const currentPage = pages.at(-1)
     const currentCol = currentPage?.at(-1) as { left: TBlock[]; right: TBlock[] }
-
-    const leftElement = blocks.get(leftState.ids[0] ?? "")
-    const rightElement = blocks.get(rightState.ids[0] ?? "")
 
     canProcessColumnItem(leftElement, leftState, pageHeightLimit, currentCol.left)
     canProcessColumnItem(rightElement, rightState, pageHeightLimit, currentCol.right)
@@ -152,10 +166,11 @@ function processSingleColumn(
   }
 
   const height = totalHeight(element, heading.heading)
-  const isSpaceBlock = shouldSkipSpace(element, currentHeight)
+  const isSpaceElement = isSpace(element.id)
   const overflows = willOverflow(currentHeight, element.height, heading.heading?.height ?? 0, pageHeightLimit)
 
-  if (overflows && isSpaceBlock) {
+  // Skip space blocks when they overflow a page or would appear at the top of a new page
+  if (isSpaceElement && (overflows || currentHeight === 0)) {
     return { isFirstPage, currentHeight }
   }
 
@@ -163,10 +178,6 @@ function processSingleColumn(
     pages.push([])
     currentHeight = 0
     isFirstPage = false
-  }
-
-  if (currentHeight === 0 && isSpaceBlock) {
-    return { isFirstPage, currentHeight }
   }
 
   if (heading.heading) {

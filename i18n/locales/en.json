@@ -1,7 +1,8 @@
 {
   "nav": {
     "signIn": "Sign in",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "getStarted": "Get Started"
   },
   "hero": {
     "titleStart": "Build your resume.",
@@ -213,7 +214,16 @@
       "limitTitle": "Resume limit reached",
       "limitDesc": "You have reached the maximum limit of {max} resumes. Archive an existing one to add more.",
       "errorTitle": "Something went wrong while fetching your resumes",
-      "errorDesc": "Please try again later"
+      "errorDesc": "Please try again later",
+      "retry": "Retry",
+      "searchPlaceholder": "Search resumes…",
+      "sortUpdated": "Recently updated",
+      "sortCreated": "Recently created",
+      "sortTitle": "Title (A–Z)",
+      "filterAll": "All",
+      "filterPublic": "Public",
+      "noMatches": "No resumes match your search.",
+      "clearFilters": "Clear filters"
     },
     "profile": {
       "title": "Profile",
@@ -342,7 +352,9 @@
     "duplicateErrorTitle": "Error",
     "duplicateErrorDesc": "Failed to duplicate resume",
     "createdAt": "Created {date}",
-    "updatedAt": "Updated {date}"
+    "updatedAt": "Updated {date}",
+    "openEditor": "Open editor",
+    "actions": "Resume actions"
   },
   "deleteResumeModal": {
     "title": "Delete Resume",
@@ -483,7 +495,9 @@
       "jsonOption": "JSON",
       "jsonDesc": "Export all resume data as a JSON file",
       "generating": "Generating...",
-      "exporting": "Exporting..."
+      "exporting": "Exporting...",
+      "jsonResumeOption": "JSON Resume",
+      "jsonResumeDesc": "Open jsonresume.org standard format"
     },
     "share": {
       "button": "Share",
@@ -503,7 +517,13 @@
       "unpublishSuccess": "Resume unpublished",
       "updateError": "Failed to update publish status",
       "copyError": "Failed to copy URL",
-      "done": "Done"
+      "done": "Done",
+      "customSlugLabel": "Custom URL slug",
+      "customSlugPlaceholder": "e.g. jane-doe",
+      "customSlugHint": "3–60 characters: lowercase letters, numbers, and hyphens.",
+      "saveSlug": "Save URL",
+      "slugSaved": "Custom URL updated",
+      "slugError": "Could not update custom URL"
     },
     "slideover": {
       "settings": "Resume Style",
@@ -866,6 +886,72 @@
       "undo": "Undo",
       "redo": "Redo",
       "redoAlt": "Redo"
+    },
+    "ats": {
+      "title": "ATS Readiness Check",
+      "subtitle": "Instant offline check — no AI key required",
+      "stats": "{words} words · {pages} page(s)",
+      "grade": {
+        "success": "ATS Ready",
+        "warning": "Needs Polish",
+        "error": "Needs Work"
+      },
+      "checks": {
+        "nameAndRole": {
+          "title": "Name & Target Role",
+          "pass": "Full name and job title are filled in.",
+          "warn": "Name is present — add a target role/headline for better ATS matching.",
+          "fail": "Add your full name in the Personal section."
+        },
+        "contactInfo": {
+          "title": "Contact Information",
+          "pass": "Email and phone or profile link are visible.",
+          "warn": "Email is present — consider adding a phone number, LinkedIn, or portfolio link.",
+          "fail": "Add a visible email address so recruiters can reach you."
+        },
+        "coreSections": {
+          "title": "Core Sections",
+          "pass": "Experience/Education and Skills sections are populated.",
+          "warn": "Experience/Education is present — add a Skills section for keyword scanning.",
+          "fail": "Add at least one visible Experience or Education entry."
+        },
+        "quantifiedImpact": {
+          "title": "Quantified Achievements",
+          "pass": "Found measurable metrics (%, $, counts, or scale) in your entries.",
+          "warn": "Add numbers or metrics (e.g. \"increased conversion by 25%\") to strengthen impact.",
+          "fail": "Add measurable impact metrics to your experience."
+        },
+        "wordCount": {
+          "title": "Content Length",
+          "pass": "Good density ({count} words).",
+          "warn": "Word count is {count} — aim for roughly 200–900 words.",
+          "fail": "Word count is {count} — too brief or too dense for most ATS screeners."
+        },
+        "pageLength": {
+          "title": "Page Count",
+          "pass": "{count} page(s) — ideal length for ATS & recruiters.",
+          "warn": "{count} pages — consider trimming to 1–2 pages unless applying for academic/executive roles.",
+          "fail": "{count} pages is too long."
+        },
+        "fontSize": {
+          "title": "Readable Font Size",
+          "pass": "{size}pt body font is easy to read.",
+          "warn": "{size}pt may be too small or large — 9.5–11.5pt is recommended.",
+          "fail": "{size}pt font size is hard to read."
+        },
+        "emptySections": {
+          "title": "No Empty Sections",
+          "pass": "All visible sections contain entries.",
+          "warn": "{count} visible section(s) have no entries — hide or populate them.",
+          "fail": "{count} visible section(s) are empty."
+        },
+        "validLinks": {
+          "title": "Valid Links",
+          "pass": "All configured URLs use valid protocols.",
+          "warn": "{count} link(s) may be invalid.",
+          "fail": "{count} link(s) use an invalid URL format — include https:// or mailto:."
+        }
+      }
     }
   },
   "resetPassword": {
@@ -1057,7 +1143,8 @@
     "notFoundDesc": "This resume may have been unpublished or the link is incorrect.",
     "createCta": "Create your own resume",
     "seoTitle": "{name} — Weave CV",
-    "seoDescription": "View {name}'s professional resume on Weave CV"
+    "seoDescription": "View {name}'s professional resume on Weave CV",
+    "printPdf": "Print / Save PDF"
   },
   "seo": {
     "index": {

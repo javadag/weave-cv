@@ -34,7 +34,7 @@ async function readPublicFile(relativePath: string): Promise<Buffer | null> {
   return null
 }
 
-export async function loadTailwindCss(baseUrl?: string): Promise<string> {
+export async function loadTailwindCss(): Promise<string> {
   const cacheKey = "tailwind-pdf.css"
   if (assetCache.has(cacheKey)) {
     return assetCache.get(cacheKey)!
@@ -47,23 +47,10 @@ export async function loadTailwindCss(baseUrl?: string): Promise<string> {
     return css
   }
 
-  if (baseUrl) {
-    try {
-      const response = await fetch(`${baseUrl}/tailwind-pdf.css`)
-      if (response.ok) {
-        const css = await response.text()
-        assetCache.set(cacheKey, css)
-        return css
-      }
-    } catch (error) {
-      console.warn("Failed to fetch CSS from public URL:", error)
-    }
-  }
-
   throw new Error("Could not find tailwind-pdf.css file in any expected location")
 }
 
-export async function loadPdfFontCss(family: string, baseUrl?: string): Promise<string> {
+export async function loadPdfFontCss(family: string): Promise<string> {
   if (!LOCAL_FONT_FAMILIES.has(family)) {
     const encoded = encodeURIComponent(family)
     return `@import url('https://fonts.googleapis.com/css2?family=${encoded}:ital,wght@0,400;0,700;1,400;1,700&display=swap');`
@@ -89,12 +76,12 @@ export async function loadPdfFontCss(family: string, baseUrl?: string): Promise<
       }
     }
 
-    const src = dataUri || (baseUrl ? `${baseUrl}/${relativePath}` : `/${relativePath}`)
+    if (!dataUri) continue
 
     fontFaces.push(`
       @font-face {
         font-family: '${family}';
-        src: url('${src}') format('woff2');
+        src: url('${dataUri}') format('woff2');
         font-weight: ${weight};
         font-style: ${style};
         font-display: block;

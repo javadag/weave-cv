@@ -1,17 +1,10 @@
 import { serverSupabaseClient } from "#supabase/server"
 import type { TablesInsert } from "~/types/database.types"
 import type { TResume } from "~/types/resume.types"
-import { defineProtectedEventHandler, handleApiError } from "../../../utils/api"
+import { defineProtectedEventHandler, handleApiError, requireUuidParam } from "../../../utils/api"
 
 export default defineProtectedEventHandler(async (event, user) => {
-  const id = getRouterParam(event, "id")
-
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "ID is required"
-    })
-  }
+  const id = requireUuidParam(event, "id")
 
   const client = await serverSupabaseClient(event)
 
@@ -20,6 +13,7 @@ export default defineProtectedEventHandler(async (event, user) => {
       .from("resumes")
       .select("*")
       .eq("id", id)
+      .eq("owner_id", user.id)
       .single()
       .overrideTypes<TResume>()
 

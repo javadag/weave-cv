@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, Fragment, h } from "vue"
+import { sanitizeLinkUrl } from "#shared/utils/sanitize"
 import { sanitizeHtml } from "~/utils/preview/core/html"
 import type { TSeparator } from "~/utils/schemas/shared.schema"
 import LinkIcon from "../../advanced/content/LinkIcon.vue"
@@ -64,13 +65,13 @@ function processNode(node: Node, isFirst: boolean, sep: string, styles: typeof l
         break
       }
       case "a": {
-        const href = (node as HTMLAnchorElement).getAttribute("href")
-        if (!href) {
+        const safeHref = sanitizeLinkUrl((node as HTMLAnchorElement).getAttribute("href"))
+        if (!safeHref) {
           result = h("span", childResults)
           break
         }
         result = h("span", { style: { display: "inline-flex", alignItems: "center", gap: "0.2em" } }, [
-          h("a", { href, target: "_blank", rel: "noopener noreferrer", style: styles }, childResults),
+          h("a", { href: safeHref, target: "_blank", rel: "noopener noreferrer", style: styles }, childResults),
           h(LinkIcon)
         ])
         break

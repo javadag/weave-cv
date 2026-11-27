@@ -42,7 +42,7 @@ const handleCancel = () => {
 }
 </script>
 <template>
-  <UModal v-model:open="modelValue" :prevent-close="isDeleting">
+  <UModal v-model:open="modelValue" :dismissible="!isDeleting">
     <template #content>
       <UCard>
         <template #header>

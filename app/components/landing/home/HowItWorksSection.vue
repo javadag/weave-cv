@@ -91,7 +91,7 @@ function stepReveal(i: number) {
           <p class="text-muted mx-auto max-w-64 text-sm leading-relaxed">{{ step.body }}</p>
           <div
             v-if="i < steps.length - 1"
-            class="border-default absolute top-12 -right-4 hidden w-8 border-t sm:block lg:w-12"
+            class="border-default absolute -inset-e-4 top-12 hidden w-8 border-t sm:block lg:w-12"
           />
         </motion.div>
       </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CSSProperties } from "vue"
+import HeadingIcon from "./HeadingIcon.vue"
 
 const props = defineProps<{
   section: { title: string }
@@ -9,20 +9,16 @@ const props = defineProps<{
 }>()
 
 const backgroundColor = computed(() => {
-  const hex = props.headingColor.replace("#", "")
+  const raw = props.headingColor.replace("#", "").trim()
+  const hex = raw.length === 3 ? [...raw].map((c) => c + c).join("") : raw
   const r = Number.parseInt(hex.slice(0, 2), 16)
   const g = Number.parseInt(hex.slice(2, 4), 16)
   const b = Number.parseInt(hex.slice(4, 6), 16)
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
+    return "rgba(0, 0, 0, 0.15)"
+  }
   return `rgba(${r}, ${g}, ${b}, 0.15)`
 })
-
-const iconStyle = computed<CSSProperties>(() => ({
-  display: "inline-flex",
-  alignItems: "center",
-  marginInlineEnd: props.iconHtml ? "0.4em" : "0",
-  flexShrink: 0,
-  color: "currentColor"
-}))
 </script>
 
 <template>
@@ -39,7 +35,7 @@ const iconStyle = computed<CSSProperties>(() => ({
       lineHeight: '1.2'
     }"
   >
-    <span v-if="iconHtml" :style="iconStyle" v-html="iconHtml" />
+    <HeadingIcon :icon-html="iconHtml" />
     <span :style="{ display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }">
       {{ props.section.title }}
     </span>

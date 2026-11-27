@@ -25,6 +25,15 @@ const { updateConfig } = configsStore
 const isEditing = ref(false)
 const localValue = ref(props.value)
 
+watch(
+  () => props.value,
+  (val) => {
+    if (!isEditing.value) {
+      localValue.value = val
+    }
+  }
+)
+
 const iconConfig = computed(() => configs.value.general.headings.icon)
 
 const currentIcon = computed(() => {
@@ -78,7 +87,7 @@ const handleEdit = () => {
       />
       <UInput v-if="isEditing" v-model="localValue" size="sm" />
 
-      <div v-else :class="props.class" v-html="localValue"></div>
+      <div v-else :class="props.class">{{ localValue }}</div>
       <UButton
         v-if="props.isVisible"
         variant="ghost"

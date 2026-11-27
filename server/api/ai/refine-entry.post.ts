@@ -4,9 +4,11 @@ import { normalizeRefineRequest, sanitizeRefineResult } from "../../utils/ai/ref
 import { parseJsonLoose } from "../../utils/ai/json"
 import { completeJson } from "../../utils/ai/client"
 import { buildRefineMessages } from "../../utils/ai/prompts/refineEntry"
+import { checkRateLimit } from "../../utils/rateLimit"
 
 export default defineEventHandler(async (event) => {
-  await requireAuth(event)
+  const user = await requireAuth(event)
+  checkRateLimit(`ai-refine:${user.id}`, 40, 10 * 60 * 1000)
 
   const req = normalizeRefineRequest(await readBody(event))
 

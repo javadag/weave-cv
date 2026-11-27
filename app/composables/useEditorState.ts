@@ -11,12 +11,17 @@ export function useEditorState() {
 
     if (!section) return
 
+    const clonedContents = structuredClone(toRaw(section.contents)).map((item) => ({
+      ...item,
+      id: crypto.randomUUID()
+    }))
+
     const newSection = {
       title: section.title,
       isTitleVisible: true,
       isSectionVisible: true,
       type,
-      contents: section.contents
+      contents: clonedContents
     } as TCoreSection
 
     resumeStore.$patch((state) => {

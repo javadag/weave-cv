@@ -18,6 +18,20 @@ const user = useSupabaseUser()
         >
           {{ $t("nav.dashboard") }}
         </NuxtLink>
+        <template v-else>
+          <NuxtLink
+            to="/login"
+            class="text-muted hover:text-default hidden px-2.5 py-2 text-sm font-medium transition-colors sm:inline-flex"
+          >
+            {{ $t("nav.signIn") }}
+          </NuxtLink>
+          <NuxtLink
+            to="/register"
+            class="inline-flex items-center rounded-[10px] bg-zinc-900 px-3 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-zinc-700 md:px-4.5 md:py-2.5 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+          >
+            {{ $t("nav.getStarted") }}
+          </NuxtLink>
+        </template>
         <LanguageSwitcher />
         <Theme />
       </div>

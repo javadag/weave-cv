@@ -78,7 +78,7 @@ watch(modelValue, (isOpen) => {
 <template>
   <UModal
     v-model:open="modelValue"
-    :prevent-close="isCreating"
+    :dismissible="!isCreating"
     :ui="{
       content: 'sm:max-w-4xl flex flex-col max-h-[90dvh]'
     }"

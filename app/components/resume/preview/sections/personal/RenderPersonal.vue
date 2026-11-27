@@ -55,15 +55,19 @@ const containerStyles = computed<CSSProperties>(() => ({
   gap: personalConfigs.value.variant === "inline" ? "1em" : undefined
 }))
 
-// Outer wrapper when photo is left/right
-const sidePhotoOuterStyles = computed<CSSProperties>(() => ({
-  ...basePaddingStyles.value,
-  display: "flex",
-  flexDirection: photoConfig.value.position === "right" ? "row-reverse" : "row",
-  justifyContent: justifyContent.value,
-  alignItems: "center",
-  gap: "16px"
-}))
+// Outer wrapper when photo is left/right (account for direction: rtl reversing flex row)
+const sidePhotoOuterStyles = computed<CSSProperties>(() => {
+  const isRight = photoConfig.value.position === "right"
+  const isReverse = layout.value.rtl ? !isRight : isRight
+  return {
+    ...basePaddingStyles.value,
+    display: "flex",
+    flexDirection: isReverse ? "row-reverse" : "row",
+    justifyContent: justifyContent.value,
+    alignItems: "center",
+    gap: "16px"
+  }
+})
 
 // Outer wrapper when photo is top
 const topPhotoOuterStyles = computed<CSSProperties>(() => ({

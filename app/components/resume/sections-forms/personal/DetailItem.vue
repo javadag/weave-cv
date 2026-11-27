@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TPersonalContent, DetailKey } from "~/utils/schemas/content.schema"
+import type { DetailKey, TPersonalContent } from "~/utils/schemas/content.schema"
 import { DETAILS_CATALOG } from "~/utils/schemas/content.schema"
 import Delete from "../Delete.vue"
 import Visibility from "../Visibility.vue"
@@ -12,7 +12,9 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { personal, updatePersonal } = useResumeStore()
+const resumeStore = useResumeStore()
+const { personal } = storeToRefs(resumeStore)
+const { updatePersonal } = resumeStore
 
 const getDetailConfig = (): DetailConfig | null => {
   const type = props.detail.type
@@ -25,7 +27,7 @@ const getDetailConfig = (): DetailConfig | null => {
 }
 
 const updateDetails = (updater: (details: TPersonalContent["details"]) => TPersonalContent["details"]) => {
-  const updatedDetails = updater([...personal!.details])
+  const updatedDetails = updater([...(personal.value?.details ?? [])])
   updatePersonal("details", updatedDetails)
 }
 
