@@ -4,16 +4,17 @@ import ConfigsHeader from "./ConfigsHeader.vue"
 interface Props {
   title: string
   icon: string
+  defaultOpen?: boolean
 }
 
-const props = defineProps<Props>()
-
-const isOpen = ref(false)
+const props = withDefaults(defineProps<Props>(), {
+  defaultOpen: true
+})
 </script>
 
 <template>
   <UCollapsible
-    v-model:is-open="isOpen"
+    :default-open="props.defaultOpen"
     class="bg-default border-muted flex flex-col rounded-lg border duration-500"
     :ui="{
       content: 'p-2'

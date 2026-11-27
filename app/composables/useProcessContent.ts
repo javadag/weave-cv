@@ -2,36 +2,38 @@ import type { TResumeState } from "~/stores/resume.store"
 import { processContents, type ContentCacheEntry } from "~/utils/preview/core/contentComparator"
 import type { TCoreSections } from "~/utils/schemas/content.schema"
 
-function getOrCreateCacheContent(resumeTitle: string): ContentCacheEntry {
-  const cacheKey = resumeTitle
-
-  if (!contentCache.has(cacheKey)) {
-    contentCache.set(cacheKey, {
-      previousState: {} as TCoreSections
-    })
+export function useProcessContent(core: Ref<TResumeState["core"]>, _title?: Ref<TResumeState["title"]>) {
+  // Component-scoped cache so title edits never leak memory and SSR requests stay isolated
+  const cache: ContentCacheEntry = {
+    previousState: {} as TCoreSections
   }
 
-  return contentCache.get(cacheKey)!
-}
-
-const contentCache = new Map<string, ContentCacheEntry>()
-
-export function useProcessContent(core: Ref<TResumeState["core"]>, title: Ref<TResumeState["title"]>) {
   function processContent() {
-    const cache = getOrCreateCacheContent(title.value)
-
     const previewStore = usePreviewStore()
     const { contentLines } = storeToRefs(previewStore)
     const { setContentLines } = previewStore
 
-    const processedContents = new Map(contentLines.value)
+    if (!core.value) {
+      cache.previousState = {} as TCoreSections
+      setContentLines(new Map())
+      return
+    }
 
+    const processedContents = new Map(contentLines.value)
     processContents(core.value, cache, processedContents)
 
-    if (processedContents.size > 0) {
-      setContentLines(processedContents)
+    // Snapshot descriptions so unchanged entries are skipped on subsequent keystrokes
+    const nextSnapshot: Record<string, TCoreSections[string]> = {}
+    for (const [sectionKey, section] of Object.entries(core.value)) {
+      nextSnapshot[sectionKey] = {
+        ...section,
+        contents: section.contents.map((item) => ({ ...item }))
+      } as TCoreSections[string]
     }
+    cache.previousState = nextSnapshot
+
+    setContentLines(processedContents)
   }
 
-  watch([core, title], processContent, { deep: true, immediate: true })
+  watch(core, processContent, { deep: true, immediate: true })
 }

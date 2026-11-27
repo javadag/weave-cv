@@ -10,6 +10,7 @@ interface Props {
   sid: string
   contentId: string
   sectionType: (typeof AdvancedSectionTypeSchema.options)[number]
+  blockKey?: string
 }
 
 const props = defineProps<Props>()
@@ -25,12 +26,12 @@ const content = computed(
 
 const { updateHeight } = usePreviewStore()
 useSelfResizeObserver((height) => {
-  updateHeight(props.contentId, height)
+  updateHeight(props.blockKey ?? props.contentId, height)
 })
 
 const sectionConfigs = computed(() => configs.value[props.sectionType])
 
-const titleSubTitle = computed(() => {
+const titleSubtitle = computed(() => {
   if (sectionConfigs.value.subTitleFirst) {
     return [content.value.subtitle, content.value.title]
   }
@@ -65,8 +66,8 @@ const contentLayoutWidth = computed(() =>
       <div style="display: flex">
         <TitleSubtitle
           :width="contentLayoutWidth.left"
-          :title="titleSubTitle[0]"
-          :subtitle="titleSubTitle[1]"
+          :title="titleSubtitle[0]"
+          :subtitle="titleSubtitle[1]"
           :url="content.url"
           :is-in-column="false"
           :section-type="sectionType"
@@ -95,8 +96,8 @@ const contentLayoutWidth = computed(() =>
         />
         <TitleSubtitle
           :width="contentLayoutWidth.right"
-          :title="titleSubTitle[0]"
-          :subtitle="titleSubTitle[1]"
+          :title="titleSubtitle[0]"
+          :subtitle="titleSubtitle[1]"
           :url="content.url"
           :is-in-column="false"
           :section-type="sectionType"
@@ -106,8 +107,8 @@ const contentLayoutWidth = computed(() =>
     <template v-if="displayMode === 'stacked'">
       <div :style="{ display: 'flex', justifyContent: 'space-between' }">
         <TitleSubtitle
-          :title="titleSubTitle[0]"
-          :subtitle="titleSubTitle[1]"
+          :title="titleSubtitle[0]"
+          :subtitle="titleSubtitle[1]"
           :url="content.url"
           :is-in-column="false"
           :section-type="sectionType"
@@ -125,8 +126,8 @@ const contentLayoutWidth = computed(() =>
     </template>
     <template v-if="displayMode === 'columns'">
       <TitleSubtitle
-        :title="titleSubTitle[0]"
-        :subtitle="titleSubTitle[1]"
+        :title="titleSubtitle[0]"
+        :subtitle="titleSubtitle[1]"
         :url="content.url"
         :is-in-column="true"
         :section-type="sectionType"

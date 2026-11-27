@@ -15,7 +15,7 @@ const currentCode = computed(() => locale.value.toUpperCase())
 </script>
 
 <template>
-  <UDropdownMenu :items="items" :popper="{ placement: 'bottom-end' }">
+  <UDropdownMenu :items="items" :content="{ align: 'end' }">
     <UButton
       :aria-label="$t('dashboard.settings.languageLabel')"
       icon="i-lucide-languages"

@@ -1,26 +1,14 @@
 import { serverSupabaseClient } from "#supabase/server"
 import type { TablesInsert } from "~/types/database.types"
 import type { TResume } from "~/types/resume.types"
-import { requireAuth } from "../../../utils/auth"
-import { checkResumeLimit } from "../../../utils/resumes"
+import { defineProtectedEventHandler, handleApiError, requireUuidParam } from "../../../utils/api"
 
-export default defineEventHandler(async (event) => {
-  const user = await requireAuth(event)
-
-  const id = getRouterParam(event, "id")
-
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "ID is required"
-    })
-  }
+export default defineProtectedEventHandler(async (event, user) => {
+  const id = requireUuidParam(event, "id")
 
   const client = await serverSupabaseClient(event)
 
   try {
-    await checkResumeLimit(client, user.id, "duplicating")
-
     const { data: originalResume, error: fetchError } = await client
       .from("resumes")
       .select("*")
@@ -49,13 +37,13 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const insertData: TablesInsert<"resumes"> = {
+    const insertData = {
       owner_id: user.id,
       title: originalResume.title,
       content: originalResume.content,
       configs: originalResume.configs,
       schemaVersion: originalResume.schemaVersion
-    }
+    } as TablesInsert<"resumes">
 
     const { data: duplicatedResume, error: insertError } = await client
       .from("resumes")
@@ -71,14 +59,7 @@ export default defineEventHandler(async (event) => {
     }
 
     return duplicatedResume
-  } catch (error: unknown) {
-    if (error && typeof error === "object" && "statusCode" in error) {
-      throw error
-    }
-    const err = error as { statusCode?: number; statusMessage?: string }
-    throw createError({
-      statusCode: err.statusCode || 500,
-      statusMessage: err.statusMessage || "Internal server error"
-    })
+  } catch (error) {
+    handleApiError(error)
   }
 })

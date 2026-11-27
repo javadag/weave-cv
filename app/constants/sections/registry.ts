@@ -105,7 +105,13 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     kind: "basic",
     label: "Summary",
     icon: "i-lucide-book-open",
-    fields: [{ field: "description", label: "Description", placeholder: "Enter details..." }],
+    fields: [
+      {
+        field: "description",
+        label: "editor.form.description.label",
+        placeholder: "editor.form.summary.description.placeholder"
+      }
+    ],
     configOptions: [],
     defaultConfig: { variant: "inline", grids: 1, separator: "pipe", titleStyle: "colon" },
     dummyData: [
@@ -130,8 +136,8 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Skills",
     icon: "i-lucide-wrench",
     fields: [
-      { field: "title", label: "Skill", placeholder: "e.g. JavaScript" },
-      { field: "description", label: "Description", placeholder: "Enter details..." }
+      { field: "title", label: "editor.form.skill.title.label", placeholder: "editor.form.skill.title.placeholder" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" }
     ],
     configOptions: BASIC_OPTIONS,
     defaultConfig: { variant: "inline", grids: 4, separator: "pipe", titleStyle: "colon" },
@@ -170,8 +176,16 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Languages",
     icon: "i-lucide-globe",
     fields: [
-      { field: "title", label: "Language", placeholder: "e.g. English" },
-      { field: "description", label: "Proficiency", placeholder: "e.g. Native, Fluent, Intermediate" }
+      {
+        field: "title",
+        label: "editor.form.language.title.label",
+        placeholder: "editor.form.language.title.placeholder"
+      },
+      {
+        field: "description",
+        label: "editor.form.language.description.label",
+        placeholder: "editor.form.language.description.placeholder"
+      }
     ],
     configOptions: BASIC_OPTIONS,
     defaultConfig: { variant: "stacked", grids: 1, separator: "pipe", titleStyle: "colon" },
@@ -197,9 +211,13 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Certificates",
     icon: "i-lucide-award",
     fields: [
-      { field: "title", label: "Certificate", placeholder: "e.g. AWS Certified Developer" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" }
+      {
+        field: "title",
+        label: "editor.form.certificate.title.label",
+        placeholder: "editor.form.certificate.title.placeholder"
+      },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" }
     ],
     configOptions: BASIC_OPTIONS,
     defaultConfig: { variant: "inline", grids: 1, separator: "pipe", titleStyle: "dash" },
@@ -233,16 +251,24 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Experience",
     icon: "i-lucide-briefcase",
     fields: [
-      { field: "title", label: "Job Title", placeholder: "e.g. Senior Software Engineer" },
-      { field: "subtitle", label: "Company", placeholder: "e.g. Google" },
-      { field: "startDate", label: "Start Date", placeholder: "e.g. 2020-01-01" },
-      { field: "endDate", label: "End Date", placeholder: "e.g. 2022-12-31" },
-      { field: "present", label: "Present" },
-      { field: "showDateDay", label: "Full Date" },
-      { field: "location", label: "Location", placeholder: "e.g. San Francisco, CA" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" },
-      { field: "subRoles", label: "Additional Roles" }
+      {
+        field: "title",
+        label: "editor.form.experience.title.label",
+        placeholder: "editor.form.experience.title.placeholder"
+      },
+      {
+        field: "subtitle",
+        label: "editor.form.experience.subtitle.label",
+        placeholder: "editor.form.experience.subtitle.placeholder"
+      },
+      { field: "startDate", label: "editor.form.startDate", placeholder: "editor.form.startDatePlaceholder" },
+      { field: "endDate", label: "editor.form.endDate", placeholder: "editor.form.endDatePlaceholder" },
+      { field: "present", label: "editor.form.present" },
+      { field: "showDateDay", label: "editor.form.fullDate" },
+      { field: "location", label: "editor.form.location.label", placeholder: "editor.form.location.placeholder" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" },
+      { field: "subRoles", label: "editor.form.additionalRoles" }
     ],
     configOptions: ADVANCED_OPTIONS,
     defaultConfig: ADVANCED_STACKED,
@@ -294,15 +320,23 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Education",
     icon: "i-lucide-graduation-cap",
     fields: [
-      { field: "title", label: "Degree", placeholder: "e.g. Bachelor of Science" },
-      { field: "subtitle", label: "Institution", placeholder: "e.g. Stanford University" },
-      { field: "startDate", label: "Start Date", placeholder: "e.g. 2016-09-01" },
-      { field: "endDate", label: "End Date", placeholder: "e.g. 2020-05-31" },
-      { field: "present", label: "Present" },
-      { field: "showDateDay", label: "Full Date" },
-      { field: "location", label: "Location", placeholder: "e.g. Stanford, CA" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" }
+      {
+        field: "title",
+        label: "editor.form.education.title.label",
+        placeholder: "editor.form.education.title.placeholder"
+      },
+      {
+        field: "subtitle",
+        label: "editor.form.education.subtitle.label",
+        placeholder: "editor.form.education.subtitle.placeholder"
+      },
+      { field: "startDate", label: "editor.form.startDate", placeholder: "editor.form.startDatePlaceholder" },
+      { field: "endDate", label: "editor.form.endDate", placeholder: "editor.form.endDatePlaceholder" },
+      { field: "present", label: "editor.form.present" },
+      { field: "showDateDay", label: "editor.form.fullDate" },
+      { field: "location", label: "editor.form.location.label", placeholder: "editor.form.location.placeholder" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" }
     ],
     configOptions: ADVANCED_OPTIONS,
     defaultConfig: ADVANCED_STACKED,
@@ -349,12 +383,12 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
         label: "editor.form.project.subtitle.label",
         placeholder: "editor.form.project.subtitle.placeholder"
       },
-      { field: "startDate", label: "Start Date", placeholder: "e.g. 2021-01-01" },
-      { field: "endDate", label: "End Date", placeholder: "e.g. 2021-12-31" },
-      { field: "showDateDay", label: "Full Date" },
-      { field: "location", label: "Location", placeholder: "e.g. San Francisco, CA" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" }
+      { field: "startDate", label: "editor.form.startDate", placeholder: "editor.form.startDatePlaceholder" },
+      { field: "endDate", label: "editor.form.endDate", placeholder: "editor.form.endDatePlaceholder" },
+      { field: "showDateDay", label: "editor.form.fullDate" },
+      { field: "location", label: "editor.form.location.label", placeholder: "editor.form.location.placeholder" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" }
     ],
     configOptions: ADVANCED_OPTIONS,
     defaultConfig: ADVANCED_DATE_FIRST,
@@ -392,13 +426,21 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Awards",
     icon: "i-lucide-trophy",
     fields: [
-      { field: "title", label: "Award Name", placeholder: "e.g. Employee of the Year" },
-      { field: "subtitle", label: "Organization", placeholder: "e.g. Tech Corp" },
-      { field: "endDate", label: "Date Received", placeholder: "e.g. 2023-12-31" },
-      { field: "showDateDay", label: "Full Date" },
-      { field: "location", label: "Location", placeholder: "e.g. San Francisco, CA" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" }
+      {
+        field: "title",
+        label: "editor.form.award.title.label",
+        placeholder: "editor.form.award.title.placeholder"
+      },
+      {
+        field: "subtitle",
+        label: "editor.form.award.subtitle.label",
+        placeholder: "editor.form.award.subtitle.placeholder"
+      },
+      { field: "endDate", label: "editor.form.award.endDate.label", placeholder: "editor.form.endDatePlaceholder" },
+      { field: "showDateDay", label: "editor.form.fullDate" },
+      { field: "location", label: "editor.form.location.label", placeholder: "editor.form.location.placeholder" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" }
     ],
     configOptions: ADVANCED_OPTIONS,
     defaultConfig: ADVANCED_CONTENT_FIRST,
@@ -436,12 +478,20 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Courses",
     icon: "i-lucide-book",
     fields: [
-      { field: "title", label: "Course Name", placeholder: "e.g. Machine Learning Fundamentals" },
-      { field: "subtitle", label: "Provider", placeholder: "e.g. Coursera" },
-      { field: "endDate", label: "Completion Date", placeholder: "e.g. 2023-06-30" },
-      { field: "showDateDay", label: "Full Date" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" }
+      {
+        field: "title",
+        label: "editor.form.course.title.label",
+        placeholder: "editor.form.course.title.placeholder"
+      },
+      {
+        field: "subtitle",
+        label: "editor.form.course.subtitle.label",
+        placeholder: "editor.form.course.subtitle.placeholder"
+      },
+      { field: "endDate", label: "editor.form.course.endDate.label", placeholder: "editor.form.endDatePlaceholder" },
+      { field: "showDateDay", label: "editor.form.fullDate" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" }
     ],
     configOptions: ADVANCED_OPTIONS,
     defaultConfig: ADVANCED_CONTENT_FIRST,
@@ -480,9 +530,9 @@ export const SECTIONS_REGISTRY: Record<TCoreSectionType, SectionDescriptor> = {
     label: "Custom Section",
     icon: "i-lucide-file-text",
     fields: [
-      { field: "title", label: "Title", placeholder: "e.g. Publication title" },
-      { field: "description", label: "Description", placeholder: "Enter details..." },
-      { field: "url", label: "URL", placeholder: "e.g. https://example.com" }
+      { field: "title", label: "editor.form.custom.title.label", placeholder: "editor.form.custom.title.placeholder" },
+      { field: "description", label: "editor.form.description.label", placeholder: "editor.form.description.placeholder" },
+      { field: "url", label: "editor.form.url.label", placeholder: "editor.form.url.placeholder" }
     ],
     configOptions: BASIC_OPTIONS,
     defaultConfig: { variant: "stacked", grids: 1, separator: "pipe", titleStyle: "none" },

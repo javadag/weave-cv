@@ -1,78 +1,14 @@
-import Groq from "groq-sdk"
+import OpenAI from "openai"
+import { escapeHtml, sanitizeHttpUrl } from "#shared/utils/sanitize"
 import { TEMPLATES } from "~/constants/templates"
+import { completeJson } from "../../utils/ai/client"
+import { parseJsonLoose } from "../../utils/ai/json"
+import { PARSE_RESUME_PROMPT } from "../../utils/ai/prompts/parseResume"
+import { AI_PROVIDERS, type AiId } from "../../utils/ai/providers"
 import { requireAuth } from "../../utils/auth"
 import { checkRateLimit } from "../../utils/rateLimit"
 
-const PROMPT = `You are a resume parser. Extract structured data from the resume text below and return ONLY valid JSON matching this exact schema (use empty strings/arrays for missing fields, never null for strings):
-
-{
-  "name": "full name",
-  "jobTitle": "professional title",
-  "email": "email address",
-  "phone": "phone number",
-  "location": "city, country or region",
-  "linkedin": "linkedin profile URL or username",
-  "github": "github profile URL or username",
-  "website": "personal website URL",
-  "summary": "professional summary as plain text",
-  "experiences": [
-    {
-      "title": "job title",
-      "company": "company name",
-      "location": "city or remote",
-      "startDate": "YYYY-MM-DD or empty string",
-      "endDate": "YYYY-MM-DD or empty string",
-      "present": true or false,
-      "description": "responsibilities and achievements as plain text, one sentence or bullet per line"
-    }
-  ],
-  "educations": [
-    {
-      "degree": "degree name",
-      "institution": "school name",
-      "location": "city",
-      "startDate": "YYYY-MM-DD or empty string",
-      "endDate": "YYYY-MM-DD or empty string",
-      "present": false,
-      "description": "relevant details as plain text"
-    }
-  ],
-  "projects": [
-    {
-      "title": "project name",
-      "subtitle": "tech stack or role",
-      "url": "project URL or empty string",
-      "startDate": "YYYY-MM-DD or empty string",
-      "endDate": "YYYY-MM-DD or empty string",
-      "present": false,
-      "description": "what the project does as plain text"
-    }
-  ],
-  "skills": [
-    { "category": "category name", "items": "comma-separated list of skills" }
-  ],
-  "languages": [
-    { "name": "language name", "proficiency": "proficiency level" }
-  ],
-  "certificates": [
-    { "title": "certificate name", "issuer": "issuing organization" }
-  ],
-  "courses": [
-    {
-      "title": "course name",
-      "provider": "platform or school",
-      "date": "YYYY-MM-DD or empty string"
-    }
-  ],
-  "awards": [
-    {
-      "title": "award name",
-      "issuer": "organization",
-      "date": "YYYY-MM-DD or empty string",
-      "description": "brief description"
-    }
-  ]
-}`
+const VALID_PROVIDER_IDS = new Set<string>(AI_PROVIDERS.map((p) => p.id))
 
 function uid() {
   return crypto.randomUUID()
@@ -84,14 +20,16 @@ function toHtml(text: string): string {
     .map((l) => l.replace(/^[-•*]\s*/, "").trim())
     .filter(Boolean)
   if (lines.length === 0) return ""
-  if (lines.length === 1) return `<p>${lines[0]}</p>`
-  return `<ul>${lines.map((l) => `<li><p>${l}</p></li>`).join("")}</ul>`
+  if (lines.length === 1) return `<p>${escapeHtml(lines[0]!)}</p>`
+  return `<ul>${lines.map((l) => `<li><p>${escapeHtml(l)}</p></li>`).join("")}</ul>`
 }
 
 function normalizeUrl(raw: string, base: string): string | undefined {
   if (!raw) return undefined
-  if (raw.startsWith("http")) return raw
-  return `${base}${raw.replace(/^\//, "")}`
+  const trimmed = raw.trim()
+  if (/^https?:\/\//i.test(trimmed)) return sanitizeHttpUrl(trimmed)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return undefined
+  return sanitizeHttpUrl(`${base}${trimmed.replace(/^\//, "")}`)
 }
 
 interface ParsedExperience {
@@ -194,7 +132,12 @@ function buildContent(parsed: ParsedResume) {
         type: "github",
         url: normalizeUrl(parsed.github, "https://github.com/")
       },
-      parsed.website && { value: parsed.website, isHidden: false, type: "website", url: parsed.website }
+      parsed.website && {
+        value: parsed.website,
+        isHidden: false,
+        type: "website",
+        url: sanitizeHttpUrl(parsed.website)
+      }
     ].filter(Boolean)
   }
 
@@ -205,7 +148,7 @@ function buildContent(parsed: ParsedResume) {
       isTitleVisible: true,
       isSectionVisible: true,
       contents: parsed.summary
-        ? [{ id: uid(), isHidden: false, title: "", description: `<p>${parsed.summary}</p>` }]
+        ? [{ id: uid(), isHidden: false, title: "", description: `<p>${escapeHtml(parsed.summary)}</p>` }]
         : []
     },
     experiences: {
@@ -260,7 +203,7 @@ function buildContent(parsed: ParsedResume) {
         present: p.present ?? false,
         showDateDay: false,
         description: toHtml(p.description ?? ""),
-        url: p.url || undefined
+        url: sanitizeHttpUrl(p.url)
       }))
     },
     skills: {
@@ -272,7 +215,7 @@ function buildContent(parsed: ParsedResume) {
         id: uid(),
         isHidden: false,
         title: s.category ?? "Skills",
-        description: `<p>${s.items ?? ""}</p>`
+        description: `<p>${escapeHtml(s.items ?? "")}</p>`
       }))
     },
     languages: {
@@ -284,7 +227,7 @@ function buildContent(parsed: ParsedResume) {
         id: uid(),
         isHidden: false,
         title: l.name ?? "",
-        description: l.proficiency ? `<p>${l.proficiency}</p>` : ""
+        description: l.proficiency ? `<p>${escapeHtml(l.proficiency)}</p>` : ""
       }))
     },
     certificates: {
@@ -296,7 +239,7 @@ function buildContent(parsed: ParsedResume) {
         id: uid(),
         isHidden: false,
         title: c.title ?? "",
-        description: c.issuer ? `<p>${c.issuer}</p>` : ""
+        description: c.issuer ? `<p>${escapeHtml(c.issuer)}</p>` : ""
       }))
     },
     courses: {
@@ -342,51 +285,101 @@ function buildContent(parsed: ParsedResume) {
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
-  // 5 AI parses per hour per user — each call hits a paid external API
-  checkRateLimit(`ai:${user.id}`, 5, 60 * 60 * 1000)
 
-  const { text } = await readBody<{ text: string }>(event)
+  const body = await readBody<{
+    text?: unknown
+    provider?: unknown
+    apiKey?: unknown
+    model?: unknown
+    baseUrl?: unknown
+  } | null>(event)
 
-  if (!text?.trim()) {
+  const text = typeof body?.text === "string" ? body.text : ""
+
+  if (!text.trim()) {
     throw createError({ statusCode: 400, statusMessage: "text is required" })
   }
 
-  const apiKey = process.env.GROQ_API_KEY
-  if (!apiKey) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: "AI parsing not configured — add GROQ_API_KEY to your environment"
-    })
-  }
+  checkRateLimit(`ai:${user.id}`, 5, 60 * 60 * 1000)
 
-  const groq = new Groq({ apiKey })
-
-  // Truncate to avoid exceeding context (30k chars covers any real CV)
   const truncated = text.length > 30_000 ? text.slice(0, 30_000) : text
+  const userProvider =
+    typeof body?.provider === "string" && VALID_PROVIDER_IDS.has(body.provider) ? (body.provider as AiId) : undefined
+  const userApiKey = typeof body?.apiKey === "string" ? body.apiKey.trim() : ""
+  const userModel = typeof body?.model === "string" ? body.model.trim() || undefined : undefined
+  const userBaseUrl = typeof body?.baseUrl === "string" ? body.baseUrl.trim() || undefined : undefined
 
   let parsed: ParsedResume
   try {
-    const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
-      response_format: { type: "json_object" },
-      temperature: 0,
-      messages: [
-        { role: "system", content: PROMPT },
-        { role: "user", content: `Resume text:\n${truncated}` }
-      ]
-    })
-    const raw = completion.choices[0]?.message?.content
+    let raw: string | null | undefined
+
+    if (userProvider && userApiKey) {
+      raw = await completeJson({
+        provider: userProvider,
+        apiKey: userApiKey,
+        model: userModel,
+        baseUrl: userBaseUrl,
+        temperature: 0,
+        system: PARSE_RESUME_PROMPT,
+        user: `Resume text:\n${truncated}`
+      })
+    } else {
+      const serverApiKey = process.env.DEEPSEEK_API_KEY
+      if (!serverApiKey) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: "AI parsing requires an API key — configure a provider in Dashboard Settings"
+        })
+      }
+
+      const openai = new OpenAI({ apiKey: serverApiKey, baseURL: "https://api.deepseek.com/v1" })
+      const completion = await openai.chat.completions.create({
+        model: "deepseek-chat",
+        response_format: { type: "json_object" },
+        temperature: 0,
+        messages: [
+          { role: "system", content: PARSE_RESUME_PROMPT },
+          { role: "user", content: `Resume text:\n${truncated}` }
+        ]
+      })
+      raw = completion.choices[0]?.message?.content
+    }
+
     if (!raw) throw new Error("Empty response from model")
-    parsed = JSON.parse(raw) as ParsedResume
+
+    const candidate = parseJsonLoose<unknown>(raw)
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+      throw new Error("Invalid JSON structure from model")
+    }
+    parsed = candidate as ParsedResume
   } catch (error) {
+    if ((error as { statusCode?: number }).statusCode) throw error
+    if ((error as { status?: number }).status === 401 || (error as { code?: string }).code === "invalid_api_key") {
+      throw createError({
+        statusCode: userApiKey ? 400 : 502,
+        statusMessage: userApiKey ? "Your AI provider rejected the API key" : "Server AI provider authentication failed"
+      })
+    }
     console.error(error)
     throw createError({ statusCode: 422, statusMessage: "Could not parse resume — try a text-based PDF" })
   }
 
-  const content = buildContent(parsed)
+  const safeParsed: ParsedResume = {
+    ...parsed,
+    experiences: Array.isArray(parsed.experiences) ? parsed.experiences : [],
+    educations: Array.isArray(parsed.educations) ? parsed.educations : [],
+    projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+    skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+    languages: Array.isArray(parsed.languages) ? parsed.languages : [],
+    certificates: Array.isArray(parsed.certificates) ? parsed.certificates : [],
+    courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+    awards: Array.isArray(parsed.awards) ? parsed.awards : []
+  }
+
+  const content = buildContent(safeParsed)
 
   return {
-    title: parsed.name || "Imported Resume",
+    title: typeof safeParsed.name === "string" && safeParsed.name.trim() ? safeParsed.name.trim() : "Imported Resume",
     content,
     configs: TEMPLATES[0]!.configs
   }

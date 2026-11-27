@@ -1,16 +1,18 @@
 {
   "nav": {
     "signIn": "Sign in",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "getStarted": "Get Started"
   },
   "hero": {
-    "titleStart": "The résumé builder that",
-    "titleHighlight": "actually gets you hired.",
-    "subtitle": "Pick a template, drop in your story, export a perfect PDF, full design control, ATS-friendly by default and free.",
-    "buildBtn": "Build my résumé",
+    "titleStart": "Build your resume.",
+    "titleHighlight": "Right here, right now.",
+    "subtitle": "A clean, free resume builder with professional templates. Export pixel-perfect PDFs. That's it.",
+    "tryBtn": "Try demo",
+    "buildBtn": "Start building",
     "browseBtn": "Browse templates",
     "trustNoCreditCard": "No credit card",
-    "trustFreeResumes": "Up to {max} résumés free",
+    "trustUnlimitedResumes": "Unlimited resumes, free",
     "trustCloudSync": "Cloud sync",
     "savedAgo": "Saved 2s ago",
     "atsCheck": "ATS check passed",
@@ -19,39 +21,134 @@
   },
   "features": {
     "badge": "Features",
-    "title": "Built for the way you actually job hunt.",
-    "subtitle": "No bloated AI gimmicks. Just the tools you need to ship a great résumé in an afternoon.",
-    "refinedTemplatesTitle": "Refined templates",
-    "refinedTemplatesBody": "Modern, classic, creative, minimal, bold, academic. All ATS-tested, all printable.",
-    "dragDropTitle": "Drag & drop sections",
-    "dragDropBody": "Reorder, swap to two columns, change density. Live preview, no page-break surprises.",
-    "pixelPdfTitle": "Pixel-perfect PDF",
-    "pixelPdfBody": "Embedded fonts, real kerning, A4 or Letter. The same file every recruiter sees.",
-    "colorTypeTitle": "Color & type control",
-    "colorTypeBody": "Tune palettes, fonts, spacing — bounded by sensible defaults you can't break.",
-    "cloudSyncTitle": "Cloud sync",
-    "cloudSyncBody": "Up to {max} résumés, autosaved, versioned. Switch devices without losing a draft.",
-    "freeTitle": "Free",
-    "freeBody": "No paywall, no upsell, no upsold features. We just want you to land the role."
+    "title": "Everything you need. Nothing you don't.",
+    "subtitle": "Just the tools to build a great résumé. No bloat, no upsells.",
+    "templatesTitle": "Professional templates",
+    "templatesBody": "Clean, modern designs that work in any industry. Every template passes ATS screening.",
+    "dragDropTitle": "Drag & drop",
+    "dragDropBody": "Reorder sections, switch layouts, adjust spacing. Your preview updates instantly.",
+    "pdfTitle": "PDF export",
+    "pdfBody": "Embedded fonts, proper kerning, A4 or Letter. The file recruiters actually open.",
+    "designTitle": "Full design control",
+    "designBody": "Colors, fonts, spacing — tweak everything. Sensible defaults so you can't break it.",
+    "cloudTitle": "Cloud sync",
+    "cloudBody": "Your work saves automatically. Pick up where you left off on any device.",
+    "freeTitle": "Actually free",
+    "freeBody": "No premium tier. No feature gates. No 'upgrade to unlock.' Everything is free."
   },
   "templates": {
     "badge": "Templates",
-    "titleLine1": "Pick a starting point.",
-    "titleLine2": "Make it yours.",
-    "subtitle": "Scroll to browse — the rows drift in opposite directions as you move down the page. Every template is ATS-tested and printable."
+    "title": "Start with a template. Make it yours.",
+    "subtitle": "Every template is ATS-tested and designed for real hiring workflows."
   },
-  "cta": {
-    "badge": "Free forever · No credit card",
-    "titleLine1": "Start your résumé.",
-    "titleLine2": "Land the job.",
-    "subtitle": "Pick a template, add your story, export the PDF — in under ten minutes. No pay wall, no catch.",
-    "buildBtn": "Build my résumé — free",
-    "stat1": "7-min average build",
-    "stat2": "Polished templates",
-    "stat3": "Pixel-perfect PDF",
-    "resumeExported": "Resume exported",
-    "atsScore": "ATS score: 98/100",
-    "keywords": "11 keywords matched"
+  "howItWorks": {
+    "badge": "How it works",
+    "title": "Three steps. Ten minutes.",
+    "subtitle": "No forms to fill out before you start. Just pick a template and go.",
+    "step1Title": "Pick a template",
+    "step1Body": "Browse our collection and choose one that fits your style.",
+    "step2Title": "Add your story",
+    "step2Body": "Fill in your experience, skills, and education. Drag sections where you want them.",
+    "step3Title": "Export & apply",
+    "step3Body": "Download a polished PDF. Start sending it out."
+  },
+  "testimonials": {
+    "badge": "Testimonials",
+    "title": "People use it. It works.",
+    "subtitle": "A few words from people who built their resume here.",
+    "items": [
+      {
+        "quote": "I had a polished resume in 20 minutes. No paywall surprises.",
+        "name": "Sarah K.",
+        "role": "Software Engineer"
+      },
+      {
+        "quote": "The templates actually look professional. Not the generic stuff you see everywhere.",
+        "name": "Marcus T.",
+        "role": "Marketing Manager"
+      },
+      {
+        "quote": "Finally a resume builder that doesn't ask for my credit card halfway through.",
+        "name": "Priya S.",
+        "role": "UX Designer"
+      },
+      {
+        "quote": "Clean PDF, no weird formatting issues. Sent it out the same day.",
+        "name": "James L.",
+        "role": "Data Analyst"
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Your data stays yours.",
+    "subtitle": "We built this to be trustworthy. Here's what that means.",
+    "noSellingTitle": "No selling",
+    "noSellingBody": "We never sell or share your data. Period.",
+    "noAiTitle": "No AI training",
+    "noAiBody": "Your resume content is never used to train models.",
+    "deleteTitle": "Delete anytime",
+    "deleteBody": "Wipe your account and all data with one click. Instant and permanent.",
+    "hostingTitle": "EU hosting",
+    "hostingBody": "Data stored in Frankfurt. GDPR compliant."
+  },
+  "landingFaq": {
+    "title": "Questions?",
+    "items": [
+      {
+        "q": "Is it really free?",
+        "a": "Yes. All features, all templates, unlimited resumes. No catch."
+      },
+      {
+        "q": "Are templates ATS-friendly?",
+        "a": "Every template uses standard PDF text, proper headings, and a linear reading order."
+      },
+      {
+        "q": "Can I switch templates?",
+        "a": "Yes. Your content stays — just pick a new style."
+      },
+      {
+        "q": "How many resumes can I create?",
+        "a": "As many as you want. No limits."
+      },
+      {
+        "q": "Where is my data stored?",
+        "a": "EU servers in Frankfurt. You can delete everything anytime."
+      },
+      {
+        "q": "Can I use it offline?",
+        "a": "The editor caches your work so you can keep editing. PDF export needs a connection."
+      },
+      {
+        "q": "Do you sell my data?",
+        "a": "No. We never sell, share, or monetize your information."
+      }
+    ]
+  },
+  "resumeTips": {
+    "title": "While you're here — a few resume tips.",
+    "subtitle": "Small things that make a big difference.",
+    "tips": [
+      {
+        "icon": "i-lucide-target",
+        "title": "Tailor it to the job",
+        "body": "Read the job posting carefully and mirror the language they use. A generic resume gets generic results."
+      },
+      {
+        "icon": "i-lucide-ruler",
+        "title": "Keep it to one page",
+        "body": "Unless you have 10+ years of experience, one page is enough. Recruiters spend about 7 seconds on a first scan."
+      },
+      {
+        "icon": "i-lucide-bar-chart-3",
+        "title": "Use numbers, not adjectives",
+        "body": "\"Increased sales by 30%\" beats \"hard-working team player\" every time. Quantify what you did."
+      },
+      {
+        "icon": "i-lucide-spell-check",
+        "title": "Proofread, then proofread again",
+        "body": "Typos signal carelessness. Read it backwards, use a spell checker, or ask a friend to review it."
+      }
+    ]
   },
   "footer": {
     "tagline": "The honest, no-nonsense résumé builder. Free, forever.",
@@ -117,7 +214,16 @@
       "limitTitle": "Resume limit reached",
       "limitDesc": "You have reached the maximum limit of {max} resumes. Archive an existing one to add more.",
       "errorTitle": "Something went wrong while fetching your resumes",
-      "errorDesc": "Please try again later"
+      "errorDesc": "Please try again later",
+      "retry": "Retry",
+      "searchPlaceholder": "Search resumes…",
+      "sortUpdated": "Recently updated",
+      "sortCreated": "Recently created",
+      "sortTitle": "Title (A–Z)",
+      "filterAll": "All",
+      "filterPublic": "Public",
+      "noMatches": "No resumes match your search.",
+      "clearFilters": "Clear filters"
     },
     "profile": {
       "title": "Profile",
@@ -135,7 +241,27 @@
       "darkModeDesc": "Easier on the eyes for late-night editing.",
       "languageTitle": "Language",
       "languageSubtitle": "Interface language for Weave CV.",
-      "languageLabel": "Language"
+      "languageLabel": "Language",
+      "aiKeyTitle": "AI Providers",
+      "aiKeySubtitle": "Connect a provider for the AI resume improvement tool. Keys are stored only in your browser.",
+      "aiProviderLabel": "Provider",
+      "aiGetKey": "Get an API key",
+      "aiKeyLabel": "API key",
+      "aiKeyStored": "A key is saved for this provider",
+      "aiKeyPlaceholder": "sk-…",
+      "aiKeyProviderChanged": "The saved key belongs to another provider — enter a new key.",
+      "aiKeySaved": "Saved",
+      "aiModelLabel": "Model",
+      "aiModelPlaceholder": "e.g. gpt-4o-mini",
+      "aiBaseUrlLabel": "Base URL",
+      "aiBaseUrlPlaceholder": "OpenAI-compatible base URL",
+      "aiBaseUrlInvalid": "Base URL must start with http:// or https://",
+      "aiSave": "Save",
+      "aiClear": "Clear",
+      "aiTestConnection": "Test Connection",
+      "aiTestSuccess": "Connection successful — API key is valid.",
+      "aiTestFailed": "Connection failed",
+      "aiModelHint": "Pick a model or type a custom name."
     },
     "account": {
       "title": "Account",
@@ -155,11 +281,30 @@
   },
   "userDropdown": {
     "dashboard": "Dashboard",
+    "settings": "Settings",
     "logout": "Logout",
     "loggedOut": "Logged out",
     "loggedOutDesc": "You have been successfully logged out",
     "errorTitle": "Error",
     "errorDesc": "Failed to log out. Please try again."
+  },
+  "feedback": {
+    "button": "Report a bug",
+    "title": "Send feedback",
+    "subtitle": "Bug reports, ideas, and questions all welcome.",
+    "typeLabel": "Type",
+    "typeBug": "Bug",
+    "typeFeedback": "Feedback",
+    "typeFeature": "Feature request",
+    "emailLabel": "Your email (optional)",
+    "emailHint": "So we can reply.",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Describe the issue or share your thoughts…",
+    "submit": "Send",
+    "successTitle": "Thanks!",
+    "successDesc": "Your message has been sent.",
+    "errorTitle": "Couldn't send",
+    "errorDesc": "Please try again in a moment."
   },
   "common": {
     "cancel": "Cancel",
@@ -207,7 +352,9 @@
     "duplicateErrorTitle": "Error",
     "duplicateErrorDesc": "Failed to duplicate resume",
     "createdAt": "Created {date}",
-    "updatedAt": "Updated {date}"
+    "updatedAt": "Updated {date}",
+    "openEditor": "Open editor",
+    "actions": "Resume actions"
   },
   "deleteResumeModal": {
     "title": "Delete Resume",
@@ -259,8 +406,47 @@
     "signIn": "Sign in"
   },
   "editor": {
+    "improve": {
+      "title": "AI Resume Improvement",
+      "subtitle": "Paste a job description and let AI tailor your resume to it.",
+      "jdLabel": "Job description",
+      "jdPlaceholder": "Paste the job description here… (at least ~80 characters)",
+      "jdTooShort": "The job description is too short. Please paste at least ~80 characters or 10 words.",
+      "dialTitle": "Honesty level",
+      "faithful": "Faithful",
+      "faithfulDesc": "Only rephrase and polish what you already wrote.",
+      "balanced": "Balanced",
+      "balancedDesc": "Rephrase and lightly restructure, keeping your facts.",
+      "bold": "Bold",
+      "boldDesc": "Aggressively tailor to the job, adding plausible details.",
+      "boldNote": "Bold may add details that are not yet on your resume — flagged for your review before applying.",
+      "analyze": "Improve",
+      "analyzing": "Analyzing…",
+      "mustSignIn": "You need to sign in to use the AI improvement tool.",
+      "goToRegister": "Sign in",
+      "noKey": "You haven't connected an AI provider yet. Add an API key to get started.",
+      "goToSettings": "Open settings",
+      "improve_failed": "Something went wrong while analyzing your resume. {detail}",
+      "refine_failed": "Something went wrong while refining this entry. {detail}",
+      "retry": "Retry",
+      "strengths": "Strengths",
+      "weaknesses": "Improvements",
+      "none": "None",
+      "missingKeywords": "Missing keywords",
+      "suggestions": "Suggested changes",
+      "noSuggestions": "No suggestions — your resume already matches this job well.",
+      "scoreLabel": "Match",
+      "addedVerify": "added • verify",
+      "apply": "Apply",
+      "applied": "Applied",
+      "undo": "Undo",
+      "addNote": "Add note",
+      "notePlaceholder": "Give a hint, e.g. emphasize team leadership",
+      "refine": "Refine"
+    },
     "sections": "Sections",
     "settings": "Settings",
+    "style": "Style",
     "header": {
       "dashboard": "Dashboard",
       "resumeTitle": "Resume Title",
@@ -274,6 +460,7 @@
       "download": "Download",
       "offline": "Offline",
       "changesQueued": "Changes queued",
+      "unsavedChanges": "Unsaved changes",
       "savedTitle": "Saved",
       "savedDesc": "Changes saved successfully",
       "saveErrorDesc": "Failed to save. Please try again.",
@@ -281,6 +468,9 @@
       "undo": "Undo (Ctrl+Z)",
       "redo": "Redo (Ctrl+Y)"
     },
+    "sectionsReorder": "Reorder sections",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
     "template": {
       "title": "Change Template",
       "subtitle": "Pick a new style — your content will be preserved",
@@ -295,8 +485,49 @@
       "modalSubtitle": "Select a section type to add to your resume",
       "empty": "All available sections have been added."
     },
+    "export": {
+      "button": "Export",
+      "buttonShort": "Export",
+      "title": "Export Resume",
+      "subtitle": "Choose an export format for your resume",
+      "pdfOption": "PDF",
+      "pdfDesc": "Download a print-ready PDF file",
+      "jsonOption": "JSON",
+      "jsonDesc": "Export all resume data as a JSON file",
+      "generating": "Generating...",
+      "exporting": "Exporting...",
+      "jsonResumeOption": "JSON Resume",
+      "jsonResumeDesc": "Open jsonresume.org standard format"
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share Resume",
+      "subtitle": "Publish your resume to a public link you can share anywhere.",
+      "published": "Published",
+      "unpublished": "Unpublished",
+      "publishedDesc": "Your resume is live on the web. Anyone with the link can view it.",
+      "unpublishedDesc": "Your resume is private. Only you can view it.",
+      "publicUrl": "Public URL",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied!",
+      "views": "{count} view | {count} views",
+      "toggleLabel": "Public page",
+      "toggleDesc": "Anyone with the link can view this resume",
+      "publishSuccess": "Resume published",
+      "unpublishSuccess": "Resume unpublished",
+      "updateError": "Failed to update publish status",
+      "copyError": "Failed to copy URL",
+      "done": "Done",
+      "customSlugLabel": "Custom URL slug",
+      "customSlugPlaceholder": "e.g. jane-doe",
+      "customSlugHint": "3–60 characters: lowercase letters, numbers, and hyphens.",
+      "saveSlug": "Save URL",
+      "slugSaved": "Custom URL updated",
+      "slugError": "Could not update custom URL"
+    },
     "slideover": {
-      "settings": "Resume Settings",
+      "settings": "Resume Style",
+      "style": "Resume Style",
       "sections": "Resume Sections"
     },
     "configs": {
@@ -304,14 +535,15 @@
       "sections": "Sections",
       "layout": "Layout",
       "rtl": "Right-to-left (RTL)",
+      "resumeLanguage": "Resume Language",
       "dateFormat": "Date format",
       "pageSize": "Page Size",
       "columns": "Columns",
       "personalSection": "Personal Section",
       "sectionGap": "Section Gap",
       "margins": "Margins",
-      "vertical": "Vertical (Top/Bottom)",
-      "horizontal": "Horizontal (Left/Right)",
+      "vertical": "Vertical",
+      "horizontal": "Horizontal",
       "columnsWidth": "Columns Width",
       "leftColumn": "Left Column (%)",
       "rightColumn": "Right Column (%)",
@@ -350,6 +582,8 @@
         "verticalBorder": "Vertical Border"
       },
       "colors": "Colors",
+      "basic": "Basic",
+      "advanced": "Advanced",
       "applyAccent": "Apply Accent",
       "primary": "Primary",
       "secondary": "Secondary",
@@ -379,7 +613,107 @@
       "titleVariant": "Title Variant",
       "titleStyle": "Title Style",
       "subtitleFirst": "Subtitle First",
-      "linkInTitle": "Link in Title"
+      "linkInTitle": "Link in Title",
+      "columnsOptions": {
+        "1": "1 Column",
+        "2": "2 Columns"
+      },
+      "personalPositionOptions": {
+        "top": "Top",
+        "left": "Left",
+        "right": "Right"
+      },
+      "listTypeOptions": {
+        "disc": "Disc",
+        "circle": "Circle",
+        "square": "Square",
+        "none": "None"
+      },
+      "fontWeightOptions": {
+        "normal": "Normal",
+        "bold": "Bold"
+      },
+      "fontCaseOptions": {
+        "inherit": "Inherit",
+        "uppercase": "Uppercase",
+        "lowercase": "Lowercase",
+        "capitalize": "Capitalize"
+      },
+      "fontStyleOptions": {
+        "normal": "Normal",
+        "italic": "Italic"
+      },
+      "iconTypeOptions": {
+        "arrow": "Arrow",
+        "chain": "Chain",
+        "pill": "Pill"
+      },
+      "variantSimpleOptions": {
+        "inline": "Same Line",
+        "stacked": "Stacked"
+      },
+      "variantOptions": {
+        "inline": "Same Line",
+        "stacked": "Stacked",
+        "grid": "Grid"
+      },
+      "separatorOptions": {
+        "pipe": "Pipe",
+        "dot": "Dot",
+        "dash": "Dash",
+        "comma": "Comma",
+        "slash": "Slash",
+        "none": "None"
+      },
+      "iconAlignOptions": {
+        "left": "Left",
+        "right": "Right"
+      },
+      "iconStyleOptions": {
+        "simple": "Simple",
+        "filledRounded": "Filled Rounded",
+        "filledSquare": "Filled Square",
+        "outlineRounded": "Outline Rounded",
+        "outlineSquare": "Outline Square"
+      },
+      "photoPositionOptions": {
+        "left": "Left",
+        "right": "Right",
+        "top": "Top"
+      },
+      "titleStyleOptions": {
+        "colon": "Colon",
+        "bracket": "Bracket",
+        "dash": "Dash",
+        "none": "None"
+      },
+      "photoShapeOptions": {
+        "circle": "Circle",
+        "rounded": "Rounded",
+        "square": "Square"
+      },
+      "alignOptions": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
+      "advancedSectionVariantOptions": {
+        "contentFirst": "Content First",
+        "dateFirst": "Date First",
+        "stacked": "Stacked"
+      }
+    },
+    "sectionTypes": {
+      "summary": "Summary",
+      "skills": "Skills",
+      "languages": "Languages",
+      "certificates": "Certificates",
+      "experiences": "Experience",
+      "educations": "Education",
+      "projects": "Projects",
+      "awards": "Awards",
+      "courses": "Courses",
+      "custom": "Custom Section"
     },
     "form": {
       "content": "Content",
@@ -411,9 +745,81 @@
       "hideSection": "Hide section",
       "showSection": "Show section",
       "deleteSection": "Delete section",
+      "duplicateSection": "Duplicate section",
       "iconLabel": "Icon",
       "clearDate": "Clear date",
       "edit": "Edit",
+      "additionalRoles": "Additional Roles",
+      "addRole": "Add Role",
+      "roleLabel": "Role {n}",
+      "jobTitle": "Job Title",
+      "jobTitlePlaceholder": "e.g. Senior Software Engineer",
+      "subtitlePlaceholder": "e.g. Full-time",
+      "startDate": "Start Date",
+      "startDatePlaceholder": "e.g. YYYY-MM-DD",
+      "endDate": "End Date",
+      "endDatePlaceholder": "e.g. YYYY-MM-DD",
+      "present": "Present",
+      "fullDate": "Full Date",
+      "description": {
+        "label": "Description",
+        "placeholder": "Enter details..."
+      },
+      "url": {
+        "label": "URL",
+        "placeholder": "e.g. https://example.com"
+      },
+      "location": {
+        "label": "Location",
+        "placeholder": "e.g. City, Country"
+      },
+      "summary": {
+        "description": {
+          "placeholder": "Enter a brief summary about yourself..."
+        }
+      },
+      "skill": {
+        "title": {
+          "label": "Skill",
+          "placeholder": "e.g. JavaScript"
+        }
+      },
+      "language": {
+        "title": {
+          "label": "Language",
+          "placeholder": "e.g. English"
+        },
+        "description": {
+          "label": "Proficiency",
+          "placeholder": "e.g. Native, Fluent, Intermediate"
+        }
+      },
+      "certificate": {
+        "title": {
+          "label": "Certificate",
+          "placeholder": "e.g. AWS Certified Developer"
+        }
+      },
+      "experience": {
+        "title": {
+          "label": "Job Title",
+          "placeholder": "e.g. Senior Software Engineer"
+        },
+        "subtitle": {
+          "label": "Company",
+          "placeholder": "e.g. Google"
+        }
+      },
+      "education": {
+        "title": {
+          "label": "Degree",
+          "placeholder": "e.g. Bachelor of Science"
+        },
+        "subtitle": {
+          "label": "Institution",
+          "placeholder": "e.g. Stanford University"
+        }
+      },
       "project": {
         "title": {
           "label": "Role/Organization",
@@ -422,6 +828,128 @@
         "subtitle": {
           "label": "Project Name",
           "placeholder": "e.g. E-commerce Platform"
+        }
+      },
+      "award": {
+        "title": {
+          "label": "Award Name",
+          "placeholder": "e.g. Employee of the Year"
+        },
+        "subtitle": {
+          "label": "Organization",
+          "placeholder": "e.g. Tech Corp"
+        },
+        "endDate": {
+          "label": "Date Received"
+        }
+      },
+      "course": {
+        "title": {
+          "label": "Course Name",
+          "placeholder": "e.g. Machine Learning Fundamentals"
+        },
+        "subtitle": {
+          "label": "Provider",
+          "placeholder": "e.g. Coursera"
+        },
+        "endDate": {
+          "label": "Completion Date"
+        }
+      },
+      "custom": {
+        "title": {
+          "label": "Title",
+          "placeholder": "e.g. Publication title"
+        }
+      }
+    },
+    "tour": {
+      "help": "Help & Shortcuts",
+      "restart": "Restart tour",
+      "step1Title": "Welcome to the Editor",
+      "step1Desc": "Give your resume a title here. Use the toolbar to navigate back, undo/redo changes, change templates, or use AI to match your resume to a job description.",
+      "step2Title": "Sections Panel",
+      "step2Desc": "This is where you build your resume content. Add your personal info, then fill in sections like experience, education, and skills. Expand a section to edit, use the eye icon to toggle visibility, or the trash icon to delete.",
+      "step3Title": "Add New Sections",
+      "step3Desc": "Click here to add more sections like languages, projects, certifications, or custom sections.",
+      "step4Title": "Live Preview",
+      "step4Desc": "Your resume preview updates in real-time as you edit. Zoom to fit and see exactly how your resume will look when printed or downloaded as a PDF.",
+      "step5Title": "Appearance Settings",
+      "step5Desc": "Customize layout, headings, fonts, colors, and spacing here. Every change reflects instantly in the preview.",
+      "step6Title": "Save & Export",
+      "step6Desc": "Autosave runs every 2 minutes, but you can save manually anytime. When you're ready, download your resume as a PDF or export it as JSON.",
+      "step7Title": "You're All Set!",
+      "step7Desc": "You can restart this tour anytime by clicking the help button (?) in the toolbar. Happy resume building!"
+    },
+    "shortcuts": {
+      "save": "Save resume",
+      "undo": "Undo",
+      "redo": "Redo",
+      "redoAlt": "Redo"
+    },
+    "ats": {
+      "title": "ATS Readiness Check",
+      "subtitle": "Instant offline check — no AI key required",
+      "stats": "{words} words · {pages} page(s)",
+      "grade": {
+        "success": "ATS Ready",
+        "warning": "Needs Polish",
+        "error": "Needs Work"
+      },
+      "checks": {
+        "nameAndRole": {
+          "title": "Name & Target Role",
+          "pass": "Full name and job title are filled in.",
+          "warn": "Name is present — add a target role/headline for better ATS matching.",
+          "fail": "Add your full name in the Personal section."
+        },
+        "contactInfo": {
+          "title": "Contact Information",
+          "pass": "Email and phone or profile link are visible.",
+          "warn": "Email is present — consider adding a phone number, LinkedIn, or portfolio link.",
+          "fail": "Add a visible email address so recruiters can reach you."
+        },
+        "coreSections": {
+          "title": "Core Sections",
+          "pass": "Experience/Education and Skills sections are populated.",
+          "warn": "Experience/Education is present — add a Skills section for keyword scanning.",
+          "fail": "Add at least one visible Experience or Education entry."
+        },
+        "quantifiedImpact": {
+          "title": "Quantified Achievements",
+          "pass": "Found measurable metrics (%, $, counts, or scale) in your entries.",
+          "warn": "Add numbers or metrics (e.g. \"increased conversion by 25%\") to strengthen impact.",
+          "fail": "Add measurable impact metrics to your experience."
+        },
+        "wordCount": {
+          "title": "Content Length",
+          "pass": "Good density ({count} words).",
+          "warn": "Word count is {count} — aim for roughly 200–900 words.",
+          "fail": "Word count is {count} — too brief or too dense for most ATS screeners."
+        },
+        "pageLength": {
+          "title": "Page Count",
+          "pass": "{count} page(s) — ideal length for ATS & recruiters.",
+          "warn": "{count} pages — consider trimming to 1–2 pages unless applying for academic/executive roles.",
+          "fail": "{count} pages is too long."
+        },
+        "fontSize": {
+          "title": "Readable Font Size",
+          "pass": "{size}pt body font is easy to read.",
+          "warn": "{size}pt may be too small or large — 9.5–11.5pt is recommended.",
+          "fail": "{size}pt font size is hard to read."
+        },
+        "emptySections": {
+          "title": "No Empty Sections",
+          "pass": "All visible sections contain entries.",
+          "warn": "{count} visible section(s) have no entries — hide or populate them.",
+          "fail": "{count} visible section(s) are empty."
+        },
+        "validLinks": {
+          "title": "Valid Links",
+          "pass": "All configured URLs use valid protocols.",
+          "warn": "{count} link(s) may be invalid.",
+          "fail": "{count} link(s) use an invalid URL format — include https:// or mailto:."
         }
       }
     }
@@ -445,133 +973,6 @@
     "errorEmpty": "Please enter a new password",
     "errorShort": "Password must be at least 8 characters",
     "errorMatch": "Passwords do not match"
-  },
-  "faqPage": {
-    "badge": "Help center",
-    "title": "Stuck on something?",
-    "subtitle": "Start here.",
-    "description": "Ten questions cover almost everything. If you can't find what you need, email us — a real human reads every message.",
-    "browse": "Browse",
-    "allQuestions": "All questions",
-    "article": "article",
-    "articles": "articles",
-    "stillStuck": "Still stuck?",
-    "stillStuckDesc": "We answer every email within 48 hours.",
-    "emailUs": "Email us. A human will reply.",
-    "emailDesc": "~48h average response. Bug reports, feature ideas, or just a hello — all welcome.",
-    "topics": [
-      {
-        "icon": "i-lucide-download",
-        "title": "Exporting",
-        "body": "PDF, fonts, page breaks",
-        "count": "3 articles",
-        "cat": "export"
-      },
-      {
-        "icon": "i-lucide-edit",
-        "title": "Editing",
-        "body": "Sections, layout, content",
-        "count": "3 articles",
-        "cat": "editing"
-      },
-      {
-        "icon": "i-lucide-table-cells-merge",
-        "title": "Templates",
-        "body": "Switching, ATS, custom",
-        "count": "2 articles",
-        "cat": "templates"
-      },
-      {
-        "icon": "i-lucide-user",
-        "title": "Account & data",
-        "body": "Storage, deletion, plans",
-        "count": "2 articles",
-        "cat": "account"
-      }
-    ],
-    "categories": [
-      {
-        "id": "all",
-        "label": "All",
-        "icon": "i-lucide-rows-4"
-      },
-      {
-        "id": "export",
-        "label": "Exporting",
-        "icon": "i-lucide-download"
-      },
-      {
-        "id": "editing",
-        "label": "Editing",
-        "icon": "i-lucide-edit"
-      },
-      {
-        "id": "templates",
-        "label": "Templates",
-        "icon": "i-lucide-table-cells-merge"
-      },
-      {
-        "id": "account",
-        "label": "Account",
-        "icon": "i-lucide-user"
-      }
-    ],
-    "items": [
-      {
-        "id": 1,
-        "cat": "export",
-        "q": "How do I export my résumé as a PDF?",
-        "content": "Hit the Download button at the top right of the editor. The same file is what recruiters and ATS systems will see."
-      },
-      {
-        "id": 2,
-        "cat": "editing",
-        "q": "Can I add custom sections that aren't in the template?",
-        "content": "Not currently. However, you can modify existing sections and add additional ones as needed."
-      },
-      {
-        "id": 3,
-        "cat": "editing",
-        "q": "How do I switch between one-column and two-column layouts?",
-        "content": "Open the Layout panel. Toggle Two columns on and choose which sections live in the sidebar. The change is non-destructive — toggle back any time without losing content."
-      },
-      {
-        "id": 4,
-        "cat": "templates",
-        "q": "Can I switch templates without re-typing everything?",
-        "content": "Yes — your content lives separately from the template. Open Templates in the toolbar, hover any template, and click Try this."
-      },
-      {
-        "id": 5,
-        "cat": "templates",
-        "q": "Are all templates ATS-friendly?",
-        "content": "Yes. Every template uses standard PDF text (not images), proper section headings, and a single linear reading order under the hood — even the two-column ones."
-      },
-      {
-        "id": 6,
-        "cat": "account",
-        "q": "How many résumés can I have on the free plan?",
-        "content": "Up to {max} active résumés per account, each with unlimited revisions. There's no premium plan that unlocks more — if you need a fourth, delete one you're not using."
-      },
-      {
-        "id": 7,
-        "cat": "account",
-        "q": "Where is my data stored, and can I delete it?",
-        "content": "Your résumés are stored on our servers in the EU (Frankfurt). You can delete any individual résumé at any time, or wipe your whole account from Settings → Account → Delete account. Deletion is permanent and immediate — we don't hold soft copies."
-      },
-      {
-        "id": 8,
-        "cat": "editing",
-        "q": "Can I work on my résumé offline?",
-        "content": "Partially. The editor caches your current document so you can keep editing without a connection — changes sync the moment you're back online. Exports require a connection (we render PDFs server-side for consistent fonts)."
-      },
-      {
-        "id": 9,
-        "cat": "export",
-        "q": "Can I export to Word (.docx) or plain text?",
-        "content": "Not yet. We deliberately ship only PDF for now — it's the only format where what you see is exactly what the recruiter gets. Word export is on the roadmap for late 2026."
-      }
-    ]
   },
   "termsPage": {
     "badge": "Legal",
@@ -689,10 +1090,66 @@
       }
     ]
   },
+  "ui": {
+    "iconPicker": {
+      "selectIcon": "Select icon...",
+      "searchIcons": "Search icons...",
+      "noIconsFound": "No icons found",
+      "enterIconManually": "Or enter icon name manually"
+    },
+    "richText": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strike": "Strike",
+      "bulletList": "Bullet List",
+      "orderedList": "Ordered List",
+      "alignLeft": "Align Left",
+      "alignCenter": "Align Center",
+      "alignRight": "Align Right",
+      "justify": "Justify",
+      "textDirection": "Text Direction (LTR/RTL)",
+      "textDirectionToLtr": "Switch to LTR",
+      "textDirectionToRtl": "Switch to RTL",
+      "resetStyles": "Reset Styles",
+      "link": "Link",
+      "linkPlaceholder": "https://...",
+      "apply": "Apply",
+      "clear": "Clear"
+    },
+    "fontPicker": {
+      "searchFonts": "Search fonts...",
+      "noFontsFound": "No fonts found",
+      "popular": "Popular",
+      "subsets": {
+        "all": "All",
+        "latin": "Latin",
+        "latinExt": "Latin Ext",
+        "arabic": "Arabic",
+        "cyrillic": "Cyrillic",
+        "greek": "Greek",
+        "hebrew": "Hebrew",
+        "devanagari": "Devanagari",
+        "vietnamese": "Vietnamese",
+        "korean": "Korean",
+        "thai": "Thai"
+      }
+    }
+  },
+  "publicResume": {
+    "madeWith": "Made with Weave CV",
+    "createYourOwn": "Create your own resume",
+    "buildYours": "Build yours",
+    "notFound": "Resume not found",
+    "notFoundDesc": "This resume may have been unpublished or the link is incorrect.",
+    "createCta": "Create your own resume",
+    "seoTitle": "{name} — Weave CV",
+    "seoDescription": "View {name}'s professional resume on Weave CV",
+    "printPdf": "Print / Save PDF"
+  },
   "seo": {
     "index": {
-      "title": "Weave CV - Create Professional Resumes",
-      "description": "Create professional resumes with ease. Build, edit, and download your resume in minutes with Weave CV."
+      "title": "Weave CV — Free Resume Builder",
+      "description": "Build a professional resume for free. Clean templates, drag-and-drop editing, pixel-perfect PDF export. No credit card, no catch."
     },
     "changelog": {
       "title": "Changelog — Weave CV",
@@ -717,10 +1174,6 @@
     "privacy": {
       "title": "Privacy Policy — Weave CV",
       "description": "What we collect, what we don't, and what you can do about it."
-    },
-    "faq": {
-      "title": "Help & FAQ — Weave CV",
-      "description": "Answers to the most common questions about exporting, editing, templates, and your account."
     },
     "editor": {
       "titleEdit": "Edit {title} - Weave CV",

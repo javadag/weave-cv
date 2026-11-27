@@ -10,14 +10,14 @@ const toast = useToast()
 const handleDelete = async () => {
   isDeleting.value = true
   try {
-    await $fetch("/api/account", { method: "DELETE" })
+    await $fetch("/api/user", { method: "DELETE" })
     await supabase.auth.signOut()
+    modelValue.value = false
     toast.add({
       title: t("deleteAccountModal.successTitle"),
       description: t("deleteAccountModal.successDesc"),
       color: "success"
     })
-    modelValue.value = false
     await router.push("/")
   } catch (error) {
     console.error("Failed to delete account:", error)
@@ -37,7 +37,7 @@ const handleCancel = () => {
 </script>
 
 <template>
-  <UModal v-model:open="modelValue" :prevent-close="isDeleting">
+  <UModal v-model:open="modelValue" :dismissible="!isDeleting">
     <template #content>
       <UCard>
         <template #header>

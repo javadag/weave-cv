@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, h, inject, type CSSProperties } from "vue"
-import { calculateLineHeight } from "~/utils/preview/helpers"
+import { calculateLineHeight } from "~/utils/preview/units"
 import BulletIcon from "../../basic/basic/BulletIcon.vue"
 import { ColumnColorsKey } from "../../pages/columnColorsContext"
 
 interface Props {
   style?: Record<string, string>
+  dir?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  style: () => ({})
+  style: () => ({}),
+  dir: undefined
 })
 
 const configsStore = useConfigsStore()
@@ -77,7 +79,7 @@ const listItemStyles = computed(() => {
 })
 </script>
 <template>
-  <li :style="listItemStyles">
+  <li :style="listItemStyles" :dir="props.dir || undefined">
     <div v-if="shouldShowMarker" :style="markerContainerStyles">
       <component :is="listMarker" />
     </div>

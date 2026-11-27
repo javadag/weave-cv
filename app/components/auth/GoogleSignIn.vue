@@ -1,4 +1,8 @@
 <script setup lang="ts">
+defineProps<{
+  label?: string
+}>()
+
 const emit = defineEmits<{
   error: [message: string]
 }>()
@@ -9,7 +13,7 @@ const signInWithGoogle = async () => {
   const { error: googleError } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${globalThis.location.origin}/confirm`
+      redirectTo: `${location.origin}/confirm`
     }
   })
 
@@ -25,6 +29,6 @@ const signInWithGoogle = async () => {
       class="text-inverted flex size-5 items-center justify-center rounded-sm bg-linear-to-r from-blue-500 to-red-500 text-xs font-bold"
       >G</span
     >
-    {{ $t("common.withGoogle") }}
+    {{ label || $t("common.withGoogle") }}
   </UButton>
 </template>

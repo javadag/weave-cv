@@ -14,10 +14,10 @@ defineProps<Props>()
 <template>
   <div class="flex h-full">
     <RenderColumn side="left">
-      <component :is="item.component" v-for="(item, itemIndex) in left" :key="itemIndex" />
+      <component :is="item.component" v-for="item in left" :key="item.id" />
     </RenderColumn>
     <RenderColumn side="right">
-      <component :is="item.component" v-for="(item, itemIndex) in right" :key="itemIndex" />
+      <component :is="item.component" v-for="item in right" :key="item.id" />
     </RenderColumn>
   </div>
 </template>

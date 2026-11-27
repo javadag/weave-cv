@@ -1,57 +1,35 @@
 import { serverSupabaseClient } from "#supabase/server"
-import { requireAuth } from "../../utils/auth"
+import { defineProtectedEventHandler, handleApiError, requireUuidParam } from "../../utils/api"
 
-export default defineEventHandler(async (event) => {
-  const user = await requireAuth(event)
+export default defineProtectedEventHandler(async (event, user) => {
+  const id = requireUuidParam(event, "id")
 
-  const id = getRouterParam(event, "id")
+  try {
+    const client = await serverSupabaseClient(event)
 
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "ID is required"
-    })
-  }
+    const { error: deleteError } = await client
+      .from("resumes")
+      .delete()
+      .eq("id", id)
+      .eq("owner_id", user.id)
+      .select("id")
+      .single()
 
-  const client = await serverSupabaseClient(event)
-
-  // Verify the resume exists and belongs to the user
-  const { data: resume, error: fetchError } = await client
-    .from("resumes")
-    .select("id")
-    .eq("id", id)
-    .eq("owner_id", user.id)
-    .single()
-
-  if (fetchError) {
-    if (fetchError.code === "PGRST116") {
+    if (deleteError) {
+      if (deleteError.code === "PGRST116") {
+        throw createError({
+          statusCode: 404,
+          statusMessage: "Resume not found"
+        })
+      }
       throw createError({
-        statusCode: 404,
-        statusMessage: "Resume not found"
+        statusCode: 500,
+        statusMessage: "Failed to delete resume"
       })
     }
-    throw createError({
-      statusCode: 500,
-      statusMessage: fetchError.message || "Failed to fetch resume"
-    })
+
+    return { success: true, id }
+  } catch (error) {
+    handleApiError(error)
   }
-
-  if (!resume) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: "Resume not found"
-    })
-  }
-
-  // Delete the resume
-  const { error: deleteError } = await client.from("resumes").delete().eq("id", id).eq("owner_id", user.id)
-
-  if (deleteError) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: deleteError.message || "Failed to delete resume"
-    })
-  }
-
-  return { success: true, id }
 })

@@ -8,7 +8,9 @@ interface DetailConfig {
   urlTemplate?: string
 }
 
-const { personal, updatePersonal } = useResumeStore()
+const resumeStore = useResumeStore()
+const { personal } = storeToRefs(resumeStore)
+const { updatePersonal } = resumeStore
 
 const isAddingDetail = ref(false)
 const form = reactive({
@@ -51,7 +53,7 @@ const addDetail = () => {
   if (!form.value.trim() || !form.key || !currentConfig.value) return
 
   const { label, icon, urlTemplate } = currentConfig.value
-  const url = urlTemplate ? urlTemplate.replace("{value}", form.value) : undefined
+  const url = urlTemplate ? urlTemplate.replaceAll("{value}", form.value) : undefined
 
   const newDetail = {
     value: form.value,
@@ -62,7 +64,7 @@ const addDetail = () => {
     url
   }
 
-  updatePersonal("details", [...(personal?.details ?? []), newDetail])
+  updatePersonal("details", [...(personal.value?.details ?? []), newDetail])
   closeForm()
 }
 
@@ -74,14 +76,24 @@ const closeForm = () => {
 const resetForm = () => {
   form.value = ""
   form.type = "core"
-  form.key = ""
+  form.key = Object.keys(DETAILS_CATALOG.core)[0] || ""
 }
 </script>
 
 <template>
   <div class="flex items-center justify-between">
     <span class="text-default text-sm font-medium">{{ $t("editor.form.contactDetails") }}</span>
-    <UButton variant="ghost" :disabled="isAddingDetail" size="sm" icon="i-lucide-plus" @click="isAddingDetail = true">
+    <UButton
+      variant="ghost"
+      :disabled="isAddingDetail"
+      size="sm"
+      icon="i-lucide-plus"
+      @click="
+        () => {
+          isAddingDetail = true
+        }
+      "
+    >
       {{ $t("editor.form.addDetail") }}
     </UButton>
   </div>

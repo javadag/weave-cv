@@ -2,26 +2,18 @@ import { serverSupabaseClient } from "#supabase/server"
 import { CURRENT_SCHEMA_VERSION } from "~/constants/config"
 import type { Json } from "~/types/database.types"
 import { migrateResumeData } from "~/utils/migrations/migrations"
-import { requireAuth } from "../../utils/auth"
+import { defineProtectedEventHandler, handleApiError, requireUuidParam } from "../../utils/api"
 
-export default defineEventHandler(async (event) => {
+export default defineProtectedEventHandler(async (event, user) => {
   const client = await serverSupabaseClient(event)
-  const user = await requireAuth(event)
-  const id = getRouterParam(event, "id")
-
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "ID is required"
-    })
-  }
+  const id = requireUuidParam(event, "id")
 
   try {
     const { data: resume, error } = await client
       .from("resumes")
       .select("*")
-      .eq("owner_id", user.id)
       .eq("id", id)
+      .eq("owner_id", user.id)
       .single()
 
     if (error) {
@@ -56,7 +48,6 @@ export default defineEventHandler(async (event) => {
           updated_at: new Date().toISOString()
         })
         .eq("id", id)
-        .eq("owner_id", user.id)
 
       if (updateError) {
         console.error("Failed to update migrated resume:", updateError)
@@ -69,14 +60,7 @@ export default defineEventHandler(async (event) => {
       content: migrationResult.content,
       schemaVersion: CURRENT_SCHEMA_VERSION
     }
-  } catch (error: unknown) {
-    if (error && typeof error === "object" && "statusCode" in error) {
-      throw error
-    }
-    const err = error as { statusCode?: number; statusMessage?: string }
-    throw createError({
-      statusCode: err.statusCode || 500,
-      statusMessage: err.statusMessage || "Internal server error"
-    })
+  } catch (error) {
+    handleApiError(error)
   }
 })

@@ -8,7 +8,7 @@ const toast = useToast()
 const userEmail = computed(() => user.value?.email || "")
 const userInitials = computed(() => {
   if (!userEmail.value) return "U"
-  const emailPart = userEmail.value.split("@")[0]
+  const emailPart = userEmail.value.split("@", 1)[0]
   if (!emailPart) return "U"
   return emailPart
     .split(/[.\-_]/)
@@ -55,6 +55,11 @@ const menuItems = computed(() => [
     onSelect: () => router.push("/dashboard")
   },
   {
+    label: t("userDropdown.settings"),
+    icon: "i-lucide-settings",
+    onSelect: () => router.push("/dashboard/settings")
+  },
+  {
     label: t("userDropdown.logout"),
     icon: isLoggingOut.value ? "i-lucide-loader-circle" : "i-lucide-log-out",
     disabled: isLoggingOut.value,
@@ -64,7 +69,7 @@ const menuItems = computed(() => [
 </script>
 
 <template>
-  <UDropdownMenu v-if="user" :items="menuItems" :popper="{ placement: 'bottom-end' }">
+  <UDropdownMenu v-if="user" :items="menuItems" :content="{ align: 'end' }">
     <UButton color="neutral" variant="ghost" size="sm" class="border-muted gap-2 rounded-full border px-1.5">
       <UAvatar v-if="userAvatar" :src="userAvatar" :alt="userEmail" size="xs" class="ring-default/20 ring-2" />
       <UAvatar v-else :alt="userEmail" size="xs" class="ring-default/20 bg-primary text-primary-foreground ring-2">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CSSProperties } from "vue"
+import { sanitizeLinkUrl } from "#shared/utils/sanitize"
 
 interface Props {
   style: CSSProperties
@@ -10,7 +11,8 @@ const props = withDefaults(defineProps<Props>(), {
   url: undefined
 })
 
-const hasUrl = computed(() => props.url && props.url.trim() !== "")
+const safeUrl = computed(() => sanitizeLinkUrl(props.url))
+const hasUrl = computed(() => Boolean(safeUrl.value))
 
 const configsStore = useConfigsStore()
 const { configs } = storeToRefs(configsStore)
@@ -26,7 +28,7 @@ const combinedStyle = computed<CSSProperties>(() => ({
 </script>
 
 <template>
-  <a v-if="hasUrl" :href="url" target="_blank" rel="noopener noreferrer" :style="combinedStyle">
+  <a v-if="safeUrl" :href="safeUrl" target="_blank" rel="noopener noreferrer" :style="combinedStyle">
     <slot />
   </a>
   <span v-else :style="combinedStyle">

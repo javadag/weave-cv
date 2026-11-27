@@ -1,3 +1,5 @@
+import { sanitizeHtml } from "../core/html"
+
 // Constants for HTML parsing
 const EMPTY_BREAK_TAGS = ["<p><br></p>", "<li><br></li>"] as const
 const EMPTY_BREAK_REPLACEMENT = "<p><br/></p>"
@@ -55,9 +57,9 @@ export function nodeToHtmlString(node: ChildNode): string {
  * Parses an HTML string into an array of line strings
  */
 export function extractHtmlLines(htmlString: string): string[] {
-  const parser = document.createElement("div")
-
-  parser.innerHTML = htmlString
+  const sanitized = sanitizeHtml(htmlString)
+  const doc = new DOMParser().parseFromString(sanitized, "text/html")
+  const parser = doc.body
 
   const lines: string[] = []
 

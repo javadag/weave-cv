@@ -14,11 +14,11 @@ const { core } = storeToRefs(resumeStore)
 const isTwoColumnLayout = computed(() => configs.value.general.layout.columns === "2")
 
 const sections = computed(() => {
-  const sectionOrder = configs.value.general.layout.order.oneCol || []
-
   if (!core.value) {
     return []
   }
+
+  const sectionOrder = configs.value.general.layout.order.oneCol || []
 
   if (sectionOrder.length === 0) {
     return Object.entries(core.value).filter(([_, section]) => (section as TCoreSection).isSectionVisible) as [
@@ -40,8 +40,9 @@ const sections = computed(() => {
 })
 
 const leftColumnSections = computed(() => {
-  const leftSectionOrder = configs.value.general.layout.order.twoCol.left || []
   if (!isTwoColumnLayout.value || !core.value) return []
+
+  const leftSectionOrder = configs.value.general.layout.order.twoCol.left || []
 
   return leftSectionOrder
     .map((sectionId: string) => {
@@ -55,8 +56,9 @@ const leftColumnSections = computed(() => {
 })
 
 const rightColumnSections = computed(() => {
-  const rightSectionOrder = configs.value.general.layout.order.twoCol.right || []
   if (!isTwoColumnLayout.value || !core.value) return []
+
+  const rightSectionOrder = configs.value.general.layout.order.twoCol.right || []
 
   return rightSectionOrder
     .map((sectionId: string) => {
@@ -99,15 +101,25 @@ watch(
 )
 
 const updateTwoColumnSections = (_event: SortableEvent) => {
-  const rightOrder = rightColumnSectionsRef.value.map(([key]: SectionEntry) => key)
   const leftOrder = leftColumnSectionsRef.value.map(([key]: SectionEntry) => key)
+  const rightOrder = rightColumnSectionsRef.value.map(([key]: SectionEntry) => key)
+  const visibleKeys = new Set([...leftOrder, ...rightOrder])
 
-  configsStore.updateOrder("twoCol", { left: leftOrder, right: rightOrder })
+  const hiddenLeft = (configs.value.general.layout.order.twoCol.left || []).filter((id) => !visibleKeys.has(id))
+  const hiddenRight = (configs.value.general.layout.order.twoCol.right || []).filter((id) => !visibleKeys.has(id))
+
+  configsStore.updateOrder("twoCol", {
+    left: [...leftOrder, ...hiddenLeft],
+    right: [...rightOrder, ...hiddenRight]
+  })
 }
 
 const updateSingleColumnSections = (_event: SortableEvent) => {
   const singleOrder = singleColumnSectionsRef.value.map(([key]: SectionEntry) => key)
-  configsStore.updateOrder("oneCol", singleOrder)
+  const visibleKeys = new Set(singleOrder)
+  const hiddenKeys = (configs.value.general.layout.order.oneCol || []).filter((id) => !visibleKeys.has(id))
+
+  configsStore.updateOrder("oneCol", [...singleOrder, ...hiddenKeys])
 }
 </script>
 
@@ -117,14 +129,14 @@ const updateSingleColumnSections = (_event: SortableEvent) => {
       v-if="isTwoColumnLayout"
       dir="ltr"
       :class="{ 'flex-row-reverse': configs.general.layout.rtl }"
-      class="mt-2 flex items-start justify-between gap-2"
+      class="mt-2 flex items-stretch justify-between gap-2"
     >
       <VueDraggable
         ref="leftColumnRef"
         v-model="leftColumnSectionsRef"
         group="columns"
         :animation="150"
-        class="bg-accented/30 flex h-full flex-1 flex-col items-start justify-start gap-2 rounded-lg p-2"
+        class="bg-accented/30 flex flex-1 flex-col items-start justify-start gap-2 rounded-lg p-2"
         @update="updateTwoColumnSections"
         @add="updateTwoColumnSections"
         @remove="updateTwoColumnSections"
@@ -132,7 +144,7 @@ const updateSingleColumnSections = (_event: SortableEvent) => {
         <div
           v-for="[key, section] in leftColumnSectionsRef"
           :key="key"
-          class="bg-default flex w-full cursor-move items-center gap-2 rounded-lg p-2"
+          class="bg-default flex w-full cursor-move items-center gap-1 rounded-lg p-2"
         >
           <UIcon name="i-lucide-grip-vertical" class="text-muted-foreground shrink-0" />
           <span class="text-xs font-medium break-all capitalize">{{ section.title || section.type }}</span>
@@ -143,7 +155,7 @@ const updateSingleColumnSections = (_event: SortableEvent) => {
         v-model="rightColumnSectionsRef"
         group="columns"
         :animation="150"
-        class="bg-accented/30 flex h-full flex-1 flex-col items-start justify-start gap-2 rounded-lg p-2"
+        class="bg-accented/30 flex flex-1 flex-col items-start justify-start gap-2 rounded-lg p-2"
         @update="updateTwoColumnSections"
         @add="updateTwoColumnSections"
         @remove="updateTwoColumnSections"
@@ -151,7 +163,7 @@ const updateSingleColumnSections = (_event: SortableEvent) => {
         <div
           v-for="[key, section] in rightColumnSectionsRef"
           :key="key"
-          class="bg-default flex w-full cursor-move items-center gap-2 rounded-lg p-2"
+          class="bg-default flex w-full cursor-move items-center gap-1 rounded-lg p-2"
         >
           <UIcon name="i-lucide-grip-vertical" class="text-muted-foreground shrink-0" />
           <span class="text-xs font-medium break-all capitalize">{{ section.title || section.type }}</span>

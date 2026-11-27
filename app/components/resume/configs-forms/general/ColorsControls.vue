@@ -32,23 +32,19 @@ const applyModel = computed({
 </script>
 
 <template>
-  <ConfigsContainer
-    :title="$t('editor.configs.colors')"
-    icon="i-lucide-palette"
-    :collapsible="true"
-    :default-expanded="true"
-  >
+  <ConfigsContainer :title="$t('editor.configs.colors')" icon="i-lucide-palette" :default-open="false">
     <ConfigWrapper :title="$t('editor.configs.applyAccent')" variant="stacked">
       <USelectMenu
         v-model="applyModel"
+        :search-input="false"
         multiple
+        class="w-full"
         :items="applyableColorItemsOptions"
         option-attribute="label"
         size="sm"
         value-attribute="value"
       />
     </ConfigWrapper>
-
     <ConfigWrapper :title="$t('editor.configs.primary')" variant="grid">
       <ColorPicker
         :model-value="configs.general.colors.primary.textColor"

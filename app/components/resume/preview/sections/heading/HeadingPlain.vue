@@ -1,23 +1,17 @@
 <script setup lang="ts">
-import type { CSSProperties } from "vue"
+import HeadingIcon from "./HeadingIcon.vue"
 
 const props = defineProps<{
   section: { title: string }
   iconHtml?: string | null
   iconSize?: number
 }>()
-
-const iconStyle = computed<CSSProperties>(() => ({
-  display: "inline-flex",
-  alignItems: "center",
-  marginInlineEnd: props.iconHtml ? "0.4em" : "0",
-  flexShrink: 0,
-  color: "currentColor"
-}))
 </script>
 <template>
-  <span :style="{ display: 'flex', alignItems: 'center' }">
-    <span v-if="iconHtml" :style="iconStyle" v-html="iconHtml" />
-    {{ props.section.title }}
+  <span :style="{ display: 'flex', alignItems: 'center', lineHeight: '1.2' }">
+    <HeadingIcon :icon-html="iconHtml" />
+    <span :style="{ display: 'inline-flex', alignItems: 'center', lineHeight: '1.2' }">
+      {{ props.section.title }}
+    </span>
   </span>
 </template>

@@ -2,6 +2,359 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.11.0](https://github.com/JavadAg/weave-cv/compare/v2.10.1...v2.11.0) (2026-11-27)
+
+
+### ✨ Features
+
+* redesign dashboard, add ATS check and JSON Resume support, and harden security ([ca3353a](https://github.com/JavadAg/weave-cv/commit/ca3353a0c2f5865914ee65c79d7f1f72a6f15d1c))
+
+### [2.10.1](https://github.com/javadag/weave-cv/compare/v2.10.0...v2.10.1) (2026-09-07)
+
+
+### 🐛 Bug Fixes
+
+* **pdf:** fix font embedding, section spacing, and heading/icon alignment in PDF export ([91ee043](https://github.com/javadag/weave-cv/commit/91ee043092bb31930896eda0d88ee30d2106186c))
+
+## [2.10.0](https://github.com/javadag/weave-cv/compare/v2.9.0...v2.10.0) (2026-09-01)
+
+
+### ✨ Features
+
+* **font-picker:** add popular fonts section and scroll to selected font ([a560283](https://github.com/javadag/weave-cv/commit/a560283f354ad9ce45944e2c324eebe423ccf47d))
+
+## [2.9.0](https://github.com/javadag/weave-cv/compare/v2.8.1...v2.9.0) (2026-08-29)
+
+
+### 📝 Documentation
+
+* add AI resume improve design spec ([37cddde](https://github.com/javadag/weave-cv/commit/37cddde4835f3d14da2b29711f390f59acfcf5c5))
+* add AI resume improve implementation plan ([d5c03d1](https://github.com/javadag/weave-cv/commit/d5c03d170c7a2927936c7347ca66f99aef4e0d5c))
+
+
+### ✨ Features
+
+* **ai:** add direct support for Anthropic Messages API ([9985100](https://github.com/javadag/weave-cv/commit/99851008b199a5d5824f6f70d4a98688bac902f0))
+* **ai:** add provider registry + type unions ([86e6864](https://github.com/javadag/weave-cv/commit/86e6864055f3e221181a69f7bb073ceab7ac648c))
+* **ai:** add tolerant JSON extraction + body cap helpers ([ce787a9](https://github.com/javadag/weave-cv/commit/ce787a900324c8145d5ddd4956ca1e63838f9573))
+* **ai:** client orchestrator for analyze/refine/apply ([a969339](https://github.com/javadag/weave-cv/commit/a9693390f0a57f7f4073b295edc4bbe5020fbbcb))
+* **ai:** client provider registry + localStorage key store ([ece3e92](https://github.com/javadag/weave-cv/commit/ece3e92d6eb8b545fac553ce198bcf9d9781b299))
+* **ai:** custom model name, test connection ([5351d75](https://github.com/javadag/weave-cv/commit/5351d757258d297d20ed0f833f3f0869f5f17c3c))
+* **ai:** honesty block + improve prompt builder ([3e1ce48](https://github.com/javadag/weave-cv/commit/3e1ce484e79c2187c0468f26ac9be3ef4494a8c6))
+* **ai:** improve-request validation, sanitize, provider error mapping ([db9f8d6](https://github.com/javadag/weave-cv/commit/db9f8d6de1994ccfaf1e0297ce2e945ff143aa19))
+* **ai:** improve-resume modal + header entry point ([9c4851d](https://github.com/javadag/weave-cv/commit/9c4851d0e093e94b781ee679483bd03d2c69e931))
+* **ai:** presentational improvements widgets ([42b348b](https://github.com/javadag/weave-cv/commit/42b348b510bbd673aa1b22550b2813ef09bc0c59))
+* **ai:** provider key settings in dashboard ([e009bd6](https://github.com/javadag/weave-cv/commit/e009bd6d19722024f1211f7423d9d36eacaabc90))
+* **ai:** refine-entry prompts, validation, extraction ([4cf47aa](https://github.com/javadag/weave-cv/commit/4cf47aa6331e765399140f5cf79459f19d610d18))
+* **ai:** resume flatten + apply-path helpers ([c1f009d](https://github.com/javadag/weave-cv/commit/c1f009d2f87b58a66ff3787ee1650ab49717d32e))
+* **ai:** stateless improve + refine endpoints over BYOK ([56950a0](https://github.com/javadag/weave-cv/commit/56950a08e7201d4bea8a16c7efd737ab5d7fc82c))
+* **i18n:** improvement UI strings (en, fa) ([5d9492f](https://github.com/javadag/weave-cv/commit/5d9492ffc4a67748c997bb28535f7078a6ff026e))
+
+
+### 🐛 Bug Fixes
+
+* **ai:** allow dynamic section types and sanitize suggestions without hardcoded whitelist ([0de1696](https://github.com/javadag/weave-cv/commit/0de169677767d5b441784c86c6508a30ecaedd8b))
+* font casing on headings and update editor responsive UI layout ([67b051f](https://github.com/javadag/weave-cv/commit/67b051f9d3469e382bb94a59693fd15366692721))
+
+### [2.8.1](https://github.com/JavadAg/weave-cv/compare/v2.8.0...v2.8.1) (2026-08-08)
+
+
+### 🐛 Bug Fixes
+
+* responsive ([bddbcb3](https://github.com/JavadAg/weave-cv/commit/bddbcb397d0d9f96ba0437794558ec1757eeaab1))
+* track supabase migrations and config for contributor onboarding ([b486f81](https://github.com/JavadAg/weave-cv/commit/b486f81c1bb0939c9221a026c5cf3aaaf1282ee8))
+
+## [2.8.0](https://github.com/JavadAg/weave-cv/compare/v2.7.2...v2.8.0) (2026-08-02)
+
+
+### 🐛 Bug Fixes
+
+* add NODE_OPTIONS --max-old-space-size=4096 to CI workflow ([1b151b6](https://github.com/JavadAg/weave-cv/commit/1b151b64c827b509f9d26fdf3160ecd3e45ec5ca))
+* debounce autosave and flush on navigation to prevent data loss ([2201bf6](https://github.com/JavadAg/weave-cv/commit/2201bf6a17e989391dbdb0969cf52bd4cac40d22))
+* lint ([36efa35](https://github.com/JavadAg/weave-cv/commit/36efa3533851e82a7925fc6d211fd723cc2e0e81))
+
+
+### ✨ Features
+
+* add dir on form editor ([42484b9](https://github.com/JavadAg/weave-cv/commit/42484b9b4cc87c7c196ac756cf13d8a8e6b11426))
+
+### [2.7.2](https://github.com/JavadAg/weave-cv/compare/v2.7.1...v2.7.2) (2026-07-31)
+
+
+### 📝 Documentation
+
+* add CONTRIBUTING.md with development guidelines ([d003702](https://github.com/JavadAg/weave-cv/commit/d003702f446bc8a7cecfc2bdb17ce1cee9879290))
+* add Contributor Covenant Code of Conduct ([e64aeab](https://github.com/JavadAg/weave-cv/commit/e64aeab017f6d0603cc85e12ed4c26379b5efb0d))
+* add MIT license with Commons Clause ([64a8090](https://github.com/JavadAg/weave-cv/commit/64a809038d23f5c1395d0968341b335fde806f7e))
+* add professional README.md ([9bbd2c5](https://github.com/JavadAg/weave-cv/commit/9bbd2c59d133b03ba09112a5a083034417fc82fd))
+* add SECURITY.md with vulnerability disclosure policy ([86ba988](https://github.com/JavadAg/weave-cv/commit/86ba988fa5aff1bba55d8176120dba8dd36813c2))
+
+
+### 🐛 Bug Fixes
+
+* correct default branch name and remove redundant gitignore entry ([7fe1a6f](https://github.com/JavadAg/weave-cv/commit/7fe1a6f0d35e85f938b62eed7eff4b268ecc1d3e))
+
+
+### ♻️ Code Refactoring
+
+* remove AI job matching references (keep resume parser) ([b50e9e9](https://github.com/JavadAg/weave-cv/commit/b50e9e92f0e2e6870c1ef3649cbfc755ca82271e))
+* remove job matching from site description ([428a2ea](https://github.com/JavadAg/weave-cv/commit/428a2eaa5bf65d8af2ba05f93d40532a1b9aea02))
+
+### [2.7.1](https://github.com/JavadAg/weave-cv/compare/v2.7.0...v2.7.1) (2026-07-31)
+
+
+### 🐛 Bug Fixes
+
+* layout height ([556e58a](https://github.com/JavadAg/weave-cv/commit/556e58ac3c43f694f9f578c3c6a2082dc5ae47b3))
+
+## [2.7.0](https://github.com/JavadAg/weave-cv/compare/v2.6.2...v2.7.0) (2026-07-31)
+
+
+### 📝 Documentation
+
+* add config input types design spec ([192ef92](https://github.com/JavadAg/weave-cv/commit/192ef92554eb15de11a5ec12f529d30cea493ca1))
+
+
+### ✨ Features
+
+* add collapse all and order access ([006db25](https://github.com/JavadAg/weave-cv/commit/006db2534ab4aaa42b79c1171c8d47e038647526))
+* add custom icons and convert select inputs to ButtonGroupInput ([0d744b3](https://github.com/JavadAg/weave-cv/commit/0d744b39afd255b29829c406f027d51ac5021924))
+* add custom UI components for config inputs ([5ac42b5](https://github.com/JavadAg/weave-cv/commit/5ac42b5c7486d548b5ebbbd1dc059ce2dd26c07a))
+* add keyboard shortcuts ([43f0367](https://github.com/JavadAg/weave-cv/commit/43f036715d53b06818bd63a87393551c207834cb))
+* add share resume ([e1684f3](https://github.com/JavadAg/weave-cv/commit/e1684f32028287bdb4c9be65a53781d4903134ed))
+* extract HeroPreview and add landing loader ([97fb5bd](https://github.com/JavadAg/weave-cv/commit/97fb5bdeeb589787f052bff7b174fdc9638de565))
+
+
+### 🐛 Bug Fixes
+
+* adding new sections after delete ([f113c97](https://github.com/JavadAg/weave-cv/commit/f113c97434a38fe999699ecfa1dafa5f4117fd2a))
+* disable photo options on no photo ([9cbe72f](https://github.com/JavadAg/weave-cv/commit/9cbe72f75c157216c229f960727f1cfbcbb56232))
+
+
+### ♻️ Code Refactoring
+
+* extract composables, split helpers, and consolidate server API ([661b5da](https://github.com/JavadAg/weave-cv/commit/661b5dac8a8a50ef74b50db8b649b87a1b047d80))
+* improve responsive and ux ([bb6bfcd](https://github.com/JavadAg/weave-cv/commit/bb6bfcd2768f7bb3506593704afa2b6b908d05af))
+* maximum font limits ([6b2ea87](https://github.com/JavadAg/weave-cv/commit/6b2ea874ecbbb6432bd2c4f108d793d8a0a09fc6))
+* move add section button ([80ec483](https://github.com/JavadAg/weave-cv/commit/80ec48334df4d8f863bc446ab53283e3e2a5b367))
+* redesign hero with full-height layout and config sidebar ([527c5e8](https://github.com/JavadAg/weave-cv/commit/527c5e8411b07b9d52d9e9f3f690162a4227e833))
+* remove unused navigate-away ([71bf9e4](https://github.com/JavadAg/weave-cv/commit/71bf9e40ddb38507016f126225f30b111b96b960))
+* simplify pagination and block generation with discriminated unions ([8e35ebe](https://github.com/JavadAg/weave-cv/commit/8e35ebebdaca7507c34ab36f6fc3f853cd3be38a))
+
+### [2.6.2](https://github.com/JavadAg/weave-cv/compare/v2.6.1...v2.6.2) (2026-07-24)
+
+
+### ♻️ Code Refactoring
+
+* merged exports ([d0ca609](https://github.com/JavadAg/weave-cv/commit/d0ca609e65f584c64879041bee3ef1dcf96921c9))
+
+
+### 🐛 Bug Fixes
+
+* configs dir ([e74a723](https://github.com/JavadAg/weave-cv/commit/e74a7237d6ea5b98833c90cfef6e007046ed9c73))
+* page rerendering ([76b9836](https://github.com/JavadAg/weave-cv/commit/76b9836dab2ce6706416d5372eeb143ea0f7a2e8))
+
+### [2.6.1](https://github.com/JavadAg/weave-cv/compare/v2.6.0...v2.6.1) (2026-07-23)
+
+
+### ♻️ Code Refactoring
+
+* disable ai matcher for now ([d6753a3](https://github.com/JavadAg/weave-cv/commit/d6753a37da41fb47fdbf9e7bdba29b27ccbb47bc))
+* use motion for animation ([5281372](https://github.com/JavadAg/weave-cv/commit/5281372f4155222a106a3d565a2c11ee79a3fc38))
+
+## [2.6.0](https://github.com/JavadAg/weave-cv/compare/v2.5.13...v2.6.0) (2026-07-15)
+
+
+### ✨ Features
+
+* remove resume limit, add SEO improvements, and try-before-sign-up demo ([5017b28](https://github.com/JavadAg/weave-cv/commit/5017b2852713435317ea9d386d9d1b6519dcfdb6))
+
+### [2.5.13](https://github.com/JavadAg/weave-cv/compare/v2.5.12...v2.5.13) (2026-07-14)
+
+
+### ♻️ Code Refactoring
+
+* remove redundant filters ([59f0e5a](https://github.com/JavadAg/weave-cv/commit/59f0e5aae8a877f786c8906ce9b8179a07528e7c))
+
+
+### 🐛 Bug Fixes
+
+* skills rewrite ([a416a5a](https://github.com/JavadAg/weave-cv/commit/a416a5aed49f779de9f60c36960cf44bea680f8d))
+
+### [2.5.12](https://github.com/JavadAg/weave-cv/compare/v2.5.11...v2.5.12) (2026-07-08)
+
+
+### ♻️ Code Refactoring
+
+* improve landing load, lazy load editor page ([795aedf](https://github.com/JavadAg/weave-cv/commit/795aedfb83e65407e9e9133ce18edf261d26a65c))
+
+### [2.5.11](https://github.com/JavadAg/weave-cv/compare/v2.5.10...v2.5.11) (2026-07-06)
+
+
+### 🐛 Bug Fixes
+
+* build error ([8305e2e](https://github.com/JavadAg/weave-cv/commit/8305e2e0c058c88c674be87a586d454bacead403))
+
+### [2.5.10](https://github.com/JavadAg/weave-cv/compare/v2.5.9...v2.5.10) (2026-07-06)
+
+
+### 🐛 Bug Fixes
+
+* improve landing animation, initial load ([9b017e7](https://github.com/JavadAg/weave-cv/commit/9b017e7ab44f3993d6b351c43fbceab81b709ff6))
+
+### [2.5.9](https://github.com/JavadAg/weave-cv/compare/v2.5.8...v2.5.9) (2026-07-05)
+
+
+### 🐛 Bug Fixes
+
+* improved ai matcher ([59d7edf](https://github.com/JavadAg/weave-cv/commit/59d7edfb385562c01210b26b0184f4cde538e547))
+
+### [2.5.8](https://github.com/JavadAg/weave-cv/compare/v2.5.7...v2.5.8) (2026-07-05)
+
+
+### 🐛 Bug Fixes
+
+* color control mobile view ([1c5877e](https://github.com/JavadAg/weave-cv/commit/1c5877e395ad630ed3bf3674794f0cee1c5d949d))
+
+### [2.5.7](https://github.com/JavadAg/weave-cv/compare/v2.5.6...v2.5.7) (2026-07-05)
+
+
+### 🐛 Bug Fixes
+
+* item overflow, reverse resizing in RTL langs ([bc630e6](https://github.com/JavadAg/weave-cv/commit/bc630e6cc3e56e6880895a494a342e7f6cf88acb))
+* switch dir ([274937d](https://github.com/JavadAg/weave-cv/commit/274937d391b764d2628aac57d4a6d6aef5e7a744))
+
+### [2.5.6](https://github.com/JavadAg/weave-cv/compare/v2.5.5...v2.5.6) (2026-07-05)
+
+
+### 🐛 Bug Fixes
+
+* types, i18n ([26c8517](https://github.com/JavadAg/weave-cv/commit/26c85173fbe41613c71df824f443175393d28e76))
+
+### [2.5.5](https://github.com/JavadAg/weave-cv/compare/v2.5.4...v2.5.5) (2026-07-04)
+
+
+### 🐛 Bug Fixes
+
+*  module not found ([24b2189](https://github.com/JavadAg/weave-cv/commit/24b21892eb1e99b0664b11065442e3a58a64e301))
+
+### [2.5.4](https://github.com/JavadAg/weave-cv/compare/v2.5.3...v2.5.4) (2026-07-04)
+
+### [2.5.3](https://github.com/JavadAg/weave-cv/compare/v2.5.2...v2.5.3) (2026-07-04)
+
+
+### 🐛 Bug Fixes
+
+* deepseek as default provider, improve parsing ([a5b997a](https://github.com/JavadAg/weave-cv/commit/a5b997a554a5cc0f48c2e0077b09e8bbb43b4a6b))
+
+### [2.5.2](https://github.com/JavadAg/weave-cv/compare/v2.5.1...v2.5.2) (2026-07-04)
+
+
+### 🐛 Bug Fixes
+
+* delete account ([ee17755](https://github.com/JavadAg/weave-cv/commit/ee177551a5fc2e5532249bef476c0b9c30751ac0))
+
+### [2.5.1](https://github.com/JavadAg/weave-cv/compare/v2.5.0...v2.5.1) (2026-07-04)
+
+
+### 🐛 Bug Fixes
+
+* sidebar toggle, user id missing ([c96b269](https://github.com/JavadAg/weave-cv/commit/c96b269f9363acd3c68b313abf9d49bf85ad3bab))
+* signup confirm error handling ([a782cb9](https://github.com/JavadAg/weave-cv/commit/a782cb97db540bd1e19cb440bec353c0a61238b1))
+
+## [2.5.0](https://github.com/javadag/weave-cv/compare/v2.4.5...v2.5.0) (2026-07-01)
+
+
+### 🐛 Bug Fixes
+
+* content editor text dir ([8da8b3a](https://github.com/javadag/weave-cv/commit/8da8b3a1ba2fe92aa3d101a5b633f98ffa0dbb7f))
+* personal space calculation ([4a0beea](https://github.com/javadag/weave-cv/commit/4a0beea7d0a47cebf53f4e9b9711a15ea27c56ca))
+
+
+### ✨ Features
+
+* add ai resume matching ([f9b920c](https://github.com/javadag/weave-cv/commit/f9b920c0b332ffbeb12bc884cec02c3091845bfa))
+
+### [2.4.5](https://github.com/javadag/weave-cv/compare/v2.4.4...v2.4.5) (2026-06-20)
+
+
+### 🐛 Bug Fixes
+
+* fonts ([1fe91e0](https://github.com/javadag/weave-cv/commit/1fe91e0e36910dceea512d7e93d6a4b314a25655))
+
+### [2.4.4](https://github.com/javadag/weave-cv/compare/v2.4.3...v2.4.4) (2026-06-20)
+
+
+### 🐛 Bug Fixes
+
+* fa font ([e3dd7a1](https://github.com/javadag/weave-cv/commit/e3dd7a18ddd05cd7a3da18dc652b5a5eb93544cb))
+
+### [2.4.3](https://github.com/JavadAg/weave-cv/compare/v2.4.2...v2.4.3) (2026-06-07)
+
+
+### 🐛 Bug Fixes
+
+* hide section items ([f8cf98f](https://github.com/JavadAg/weave-cv/commit/f8cf98f86ed4aac765a8ab1c5dbd87213e6bbdb8))
+
+### [2.4.2](https://github.com/JavadAg/weave-cv/compare/v2.4.1...v2.4.2) (2026-05-20)
+
+
+### 🐛 Bug Fixes
+
+* section labels ([de8e7ed](https://github.com/JavadAg/weave-cv/commit/de8e7ed128b0afe8d58b7ac59c2294c04bb1a5e3))
+
+### [2.4.1](https://github.com/JavadAg/weave-cv/compare/v2.4.0...v2.4.1) (2026-05-20)
+
+
+### 🐛 Bug Fixes
+
+* supabase auth ([2bc0373](https://github.com/JavadAg/weave-cv/commit/2bc037349025cdffd3a7050681a51c3ec60e4c5f))
+
+## [2.4.0](https://github.com/JavadAg/weave-cv/compare/v2.3.2...v2.4.0) (2026-05-15)
+
+
+### ✨ Features
+
+* add send bug/feedback ([ebd9abc](https://github.com/JavadAg/weave-cv/commit/ebd9abcd9e448fc7d4b9d904bb9ce7516a725d44))
+
+### [2.3.2](https://github.com/JavadAg/weave-cv/compare/v2.3.1...v2.3.2) (2026-05-09)
+
+
+### 🐛 Bug Fixes
+
+* modal responsivse ([f5b5391](https://github.com/JavadAg/weave-cv/commit/f5b53919dd73b3f03ee6aa7ecc4f430232fd3b30))
+
+### [2.3.1](https://github.com/JavadAg/weave-cv/compare/v2.3.0...v2.3.1) (2026-05-09)
+
+
+### 🐛 Bug Fixes
+
+* template modal ([8d83843](https://github.com/JavadAg/weave-cv/commit/8d83843317ae679d2377f615cf822070bdd36228))
+
+## [2.3.0](https://github.com/JavadAg/weave-cv/compare/v2.2.2...v2.3.0) (2026-05-09)
+
+
+### ✨ Features
+
+* handling dates for languages ([ff1c458](https://github.com/JavadAg/weave-cv/commit/ff1c45893c9b5f4acb7bd250498c37b5182d1da4))
+
+
+### 🐛 Bug Fixes
+
+* load icons locally ([f55b818](https://github.com/JavadAg/weave-cv/commit/f55b818eb351c2a7e84d220c16f0dd044711e977))
+* style ([108cb6a](https://github.com/JavadAg/weave-cv/commit/108cb6ab0d9e548ee7e4b74bf72079e462ed8a28))
+
+### [2.2.2](https://github.com/JavadAg/weave-cv/compare/v2.2.1...v2.2.2) (2026-05-08)
+
+
+### 🐛 Bug Fixes
+
+* add more translation ([f7de99b](https://github.com/JavadAg/weave-cv/commit/f7de99bcb7b8b79ab40b0dafa7d7d43bf89c6da4))
+* disable undo shortcuts ([2ef264b](https://github.com/JavadAg/weave-cv/commit/2ef264b85ea5d2347a50c2e1303b8b9603f13040))
+* signup confirm ([fafeb1f](https://github.com/JavadAg/weave-cv/commit/fafeb1f5dad197e83a0f0b0f4218857e59985d26))
+* signup resend email ([5c46395](https://github.com/JavadAg/weave-cv/commit/5c46395ee8f144c0169bb2b47f0e844b1f6e5533))
+* update responsive ([38174b8](https://github.com/JavadAg/weave-cv/commit/38174b8cc67ff94b4944866998340823e6264960))
+
 ### [2.2.1](https://github.com/JavadAg/weave-cv/compare/v2.2.0...v2.2.1) (2026-05-07)
 
 

@@ -9,13 +9,12 @@ const footerCols = computed(() => [
     h: t("footer.colProduct"),
     items: [{ label: t("footer.linkFeatures"), to: "/#features" }]
   },
-  {
+  /* {
     h: t("footer.colResources"),
     items: [
-      { label: t("footer.linkHelpFaq"), to: "/faq" },
       { label: t("footer.linkChangelog"), to: "/changelog" }
     ]
-  },
+  }, */
   {
     h: t("footer.colCompany"),
     items: [{ label: t("footer.linkContact"), href: `mailto:${CONTACT_EMAIL}` }]
@@ -45,7 +44,7 @@ const socials = [
 <template>
   <footer class="border-default bg-default border-t">
     <div class="max-w-compact mx-auto px-6 pt-16 pb-8 lg:px-12">
-      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
           <NuxtLink to="/" class="flex items-center gap-2.5">
             <NuxtImg src="/images/logo.webp" alt="Weave CV" width="144" height="48" format="webp" class="h-9 w-auto" />
@@ -98,12 +97,11 @@ const socials = [
       >
         <div class="flex flex-wrap items-center gap-4">
           <span>{{ $t("footer.copyright", { year: currentYear }) }}</span>
-          <NuxtLink
-            to="/changelog"
+          <span
             class="footer-link border-default bg-elevated text-muted hover:border-accented hover:text-highlighted inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] transition-colors duration-200"
           >
             v{{ APP_VERSION }}
-          </NuxtLink>
+          </span>
         </div>
         <i18n-t keypath="footer.madeWith" tag="div" class="flex items-center gap-1">
           <template #heart>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import CTASection from "~/components/landing/home/CTASection.vue"
+import FAQSection from "~/components/landing/home/FAQSection.vue"
 import FeaturesSection from "~/components/landing/home/FeaturesSection.vue"
 import HeroSection from "~/components/landing/home/HeroSection.vue"
+import HowItWorksSection from "~/components/landing/home/HowItWorksSection.vue"
 import TemplatesSection from "~/components/landing/home/TemplatesSection.vue"
 
 const { t } = useI18n()
-
 
 definePageMeta({
   layout: "landing"
@@ -25,6 +25,10 @@ useSeoMeta({
 <template>
   <HeroSection />
   <FeaturesSection />
-  <TemplatesSection />
-  <CTASection />
+  <HowItWorksSection />
+  <ClientOnly>
+    <TemplatesSection />
+  </ClientOnly>
+  <!-- <TestimonialsSection /> -->
+  <FAQSection />
 </template>

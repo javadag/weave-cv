@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { stripHtml } from "#shared/utils/sanitize"
 import type { TResume } from "~/types/resume.types"
 import type { TCoreSection, TCoreSections } from "~/utils/schemas/content.schema"
 
@@ -40,10 +41,12 @@ const previewSections = computed(() => {
   const sectionsById = new Map<string, TCoreSection>()
   const sectionsByType = new Map<string, TCoreSection>()
   for (const [id, section] of Object.entries(core) as [string, TCoreSection][]) {
-    if (section.isSectionVisible && section.contents.some((c) => !c.isHidden)) {
-      sectionsById.set(id, section)
-      if (!sectionsByType.has(section.type)) sectionsByType.set(section.type, section)
+    if (!(section.isSectionVisible && section.contents.some((c) => !c.isHidden))) {
+    	continue;
     }
+
+    sectionsById.set(id, section)
+    if (!sectionsByType.has(section.type)) sectionsByType.set(section.type, section)
   }
 
   const result: TCoreSection[] = []
@@ -56,10 +59,6 @@ const previewSections = computed(() => {
   }
   return result
 })
-
-function stripHtml(html: string): string {
-  return html.replaceAll(/<[^>]*>/g, "").trim()
-}
 
 type TextItem = { text: string }
 type TitleItem = { title: string; subtitle: string }
@@ -76,7 +75,7 @@ function getSectionItems(section: TCoreSection): (TextItem | TitleItem)[] {
     return []
   }
 
-  if (section.type === "skills" || section.type === "languages" || section.type === "certificates") {
+  if (["skills", "languages", "certificates"].includes(section.type)) {
     const titles = visible
       .slice(0, 5)
       .map((c) => c.title)
@@ -110,13 +109,13 @@ function getSectionItems(section: TCoreSection): (TextItem | TitleItem)[] {
     <!-- Content sections -->
     <div class="flex flex-1 flex-col gap-2 p-3" :style="{ backgroundColor: secondaryBg, color: secondaryText }">
       <template v-if="previewSections.length > 0">
-        <div v-for="section in previewSections" :key="section.type" class="flex flex-col gap-1">
+        <div v-for="(section, sIdx) in previewSections" :key="`${section.type}-${sIdx}`" class="flex flex-col gap-1">
           <!-- Section heading -->
           <div
             v-if="section.isTitleVisible"
             class="text-[9px] leading-none font-bold tracking-wide uppercase"
             :class="{
-              'border-l-2 pl-1': headingVariant === 'vertical-border' || headingVariant === 'border',
+              'border-s-2 ps-1': headingVariant === 'vertical-border' || headingVariant === 'border',
               'border-b pb-0.5': headingVariant === 'underline' || headingVariant === 'underline-full'
             }"
             :style="{

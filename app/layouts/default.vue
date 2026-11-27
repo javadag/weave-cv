@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import FeedbackFab from "~/components/feedback/FeedbackFab.vue"
 import LanguageSwitcher from "~/components/layout/LanguageSwitcher.vue"
 import Logo from "~/components/layout/Logo.vue"
 import Theme from "~/components/layout/Theme.vue"
 import UserDropdown from "~/components/layout/UserDropdown.vue"
 
-const AUTH_PAGES = new Set(["/login", "/reset-password", "/forgot-password", "/register", "/confirm-email"])
+const AUTH_PAGES = new Set(["/login", "/reset-password", "/forgot-password", "/register", "/confirm"])
 
 const user = useSupabaseUser()
 const route = useRoute()
@@ -28,5 +29,6 @@ const isAuthPage = computed(() => AUTH_PAGES.has(route.path))
     <main class="max-w-compact mx-auto w-full px-3 py-4 sm:px-5 md:px-8 [&>div]:h-full">
       <slot />
     </main>
+    <FeedbackFab />
   </div>
 </template>

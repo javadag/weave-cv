@@ -1,15 +1,11 @@
 import { LOCAL_FONT_FAMILIES, LOCAL_FONTS_CUTS } from "~/constants/fonts"
 import type { TFontStyle, TFontWeight } from "~/utils/schemas/shared.schema"
 
-function normalizeFontName(family: string) {
-  return family.toLowerCase().replaceAll(/\s+/g, "")
-}
-
 function buildLocalFontCss(family: string, baseUrl?: string): string {
   const cuts = LOCAL_FONTS_CUTS[family]
   if (!cuts) return ""
 
-  const normalized = normalizeFontName(family)
+  const normalized = family.toLowerCase().replaceAll(/\s+/g, "")
 
   return cuts
     .map((cut) => {
@@ -43,24 +39,26 @@ export function buildFontCss(family: string, baseUrl?: string): string {
 }
 
 export async function preloadFont(family: string) {
-  if (LOCAL_FONT_FAMILIES.has(family)) {
-    const cuts = LOCAL_FONTS_CUTS[family]
-    if (!cuts) return
-
-    const faces = cuts.map((cut) => {
-      const [weight] = cut.split("-")
-      return `${weight} 16px "${family}"`
-    })
-
-    await Promise.all(faces.map((face) => document.fonts.load(face)))
-    await document.fonts.ready
+  if (!LOCAL_FONT_FAMILIES.has(family)) {
+    return
   }
+
+  const cuts = LOCAL_FONTS_CUTS[family]
+  if (!cuts) return
+
+  const faces = cuts.map((cut) => {
+    const [weight] = cut.split("-")
+    return `${weight} 16px "${family}"`
+  })
+
+  await Promise.all(faces.map((face) => document.fonts.load(face)))
+  await document.fonts.ready
 }
 
 const loadedFonts: Record<string, boolean> = {}
 
 export function loadFont(family: string) {
-  if (loadedFonts[family]) return
+  if (Object.hasOwn(loadedFonts, family)) return
 
   const css = buildFontCss(family)
   if (!css) return
@@ -70,4 +68,14 @@ export function loadFont(family: string) {
   document.head.append(style)
 
   loadedFonts[family] = true
+}
+
+export function formatFontCase(text: string, fontCase?: string): string {
+  if (!text || !fontCase || fontCase === "inherit") return text
+  if (fontCase === "uppercase") return text.toUpperCase()
+  if (fontCase === "lowercase") return text.toLowerCase()
+  if (fontCase === "capitalize") {
+    return text.toLowerCase().replaceAll(/(?:^|[\s\-_/()[\]{}.,:;])\p{L}/gu, (char) => char.toUpperCase())
+  }
+  return text
 }

@@ -10,11 +10,11 @@ const props = withDefaults(
   }
 )
 
-const emit = defineEmits<{ (e: "update:modelValue", value: boolean): void }>()
+const emit = defineEmits<{ (e: "update:modelValue", isOn: boolean): void }>()
 
 const model = computed({
   get: () => props.modelValue,
-  set: (v: boolean) => emit("update:modelValue", v)
+  set: (isOn: boolean) => emit("update:modelValue", isOn)
 })
 </script>
 
@@ -22,6 +22,7 @@ const model = computed({
   <USwitch
     v-model="model"
     :label="props.label"
+    dir="rtl"
     size="xs"
     :ui="{
       label: 'text-2sm font-medium text-muted',

@@ -18,6 +18,13 @@ logs
 .fleet
 .idea
 
+# Supabase CLI — ignore local/ephemeral artifacts only.
+# Migrations and config.toml are tracked so new contributors can recreate the schema.
+supabase/.branches
+supabase/.temp
+supabase/.env
+supabase/volumes/
+
 # Local env files
 .env
 .env.*
@@ -27,3 +34,12 @@ logs
 .mcp.json
 .vercel
 .env*.local
+
+# SDD workspace
+.superpowers/
+
+# Playwright
+playwright-report/
+test-results/
+
+.impeccable

@@ -11,28 +11,18 @@ export function getSectionType(id: string): string {
   return id.replace(UUID_SUFFIX, "")
 }
 
-const dedupe = <T>(arr: T[]): T[] => {
-  const seen = new Set<T>()
-  const out: T[] = []
-  for (const item of arr) {
-    if (!seen.has(item)) {
-      seen.add(item)
-      out.push(item)
-    }
-  }
-  return out
-}
-
 export function reconcileSectionsOrder(templateOrder: Order, currentOrder: Order, coreKeys: string[]): Order {
   const coreSet = new Set(coreKeys)
   const orderedUserIds: string[] = []
   const seen = new Set<string>()
 
   const collect = (id: string) => {
-    if (coreSet.has(id) && !seen.has(id)) {
-      seen.add(id)
-      orderedUserIds.push(id)
+    if (!coreSet.has(id) || seen.has(id)) {
+      return
     }
+
+    seen.add(id)
+    orderedUserIds.push(id)
   }
   for (const id of currentOrder.twoCol.left) collect(id)
   for (const id of currentOrder.twoCol.right) collect(id)
@@ -47,32 +37,35 @@ export function reconcileSectionsOrder(templateOrder: Order, currentOrder: Order
     byType.set(type, list)
   }
 
-  const used = new Set<string>()
-  const expand = (entry: string): string[] => {
+  const usedOneCol = new Set<string>()
+  const usedTwoCol = new Set<string>()
+  const expand = (entry: string, targetSet: Set<string>): string[] => {
     const type = getSectionType(entry)
     const ids = byType.get(type) ?? []
-    for (const id of ids) used.add(id)
+    for (const id of ids) targetSet.add(id)
     return ids
   }
 
-  const oneCol = templateOrder.oneCol.flatMap((entry) => expand(entry))
-  const left = templateOrder.twoCol.left.flatMap((entry) => expand(entry))
-  const right = templateOrder.twoCol.right.flatMap((entry) => expand(entry))
+  const oneCol = templateOrder.oneCol.flatMap((entry) => expand(entry, usedOneCol))
+  const left = templateOrder.twoCol.left.flatMap((entry) => expand(entry, usedTwoCol))
+  const right = templateOrder.twoCol.right.flatMap((entry) => expand(entry, usedTwoCol))
 
-  const wasInLeft = new Set(currentOrder.twoCol.left)
-  const wasInRight = new Set(currentOrder.twoCol.right)
+  const leftSet = new Set(currentOrder.twoCol.left)
 
   for (const id of orderedUserIds) {
-    if (used.has(id)) continue
-    used.add(id)
-    if (wasInLeft.has(id)) left.push(id)
-    else if (wasInRight.has(id)) right.push(id)
-    else right.push(id)
-    oneCol.push(id)
+    if (!usedOneCol.has(id)) {
+      usedOneCol.add(id)
+      oneCol.push(id)
+    }
+    if (!usedTwoCol.has(id)) {
+      usedTwoCol.add(id)
+      if (leftSet.has(id)) left.push(id)
+      else right.push(id)
+    }
   }
 
   return {
-    oneCol: dedupe(oneCol),
-    twoCol: { left: dedupe(left), right: dedupe(right) }
+    oneCol: [...new Set(oneCol)],
+    twoCol: { left: [...new Set(left)], right: [...new Set(right)] }
   }
 }

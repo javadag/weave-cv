@@ -3,8 +3,7 @@ import { CURRENT_SCHEMA_VERSION } from "~/constants/config"
 import type { TablesInsert } from "~/types/database.types"
 import type { TConfigs } from "~/utils/schemas/configs/configs.schema"
 import type { TCoreSections, TPersonalContent } from "~/utils/schemas/content.schema"
-import { requireAuth } from "../utils/auth"
-import { checkResumeLimit } from "../utils/resumes"
+import { defineProtectedEventHandler, handleApiError } from "../utils/api"
 
 type CreateResumeBody = {
   title: string
@@ -15,18 +14,26 @@ type CreateResumeBody = {
   configs: TConfigs
 }
 
-export default defineEventHandler(async (event) => {
+export default defineProtectedEventHandler(async (event, user) => {
   const client = await serverSupabaseClient(event)
-  const user = await requireAuth(event)
 
   try {
-    await checkResumeLimit(client, user.id, "creating")
+    const body = await readBody<Partial<CreateResumeBody> | null>(event)
 
-    const body = await readBody<CreateResumeBody>(event)
+    if (!body || typeof body !== "object") {
+      throw createError({ statusCode: 400, statusMessage: "Invalid request body" })
+    }
+    const trimmedTitle = typeof body.title === "string" ? body.title.trim() : ""
+    if (!trimmedTitle || trimmedTitle.length > 200) {
+      throw createError({ statusCode: 400, statusMessage: "Title must be a non-empty string (max 200 characters)" })
+    }
+    if (!body.content || typeof body.content !== "object" || !body.configs || typeof body.configs !== "object") {
+      throw createError({ statusCode: 400, statusMessage: "Valid content and configs objects are required" })
+    }
 
     const insertData: TablesInsert<"resumes"> = {
       owner_id: user.id,
-      title: body.title,
+      title: trimmedTitle,
       content: body.content,
       configs: body.configs,
       schemaVersion: CURRENT_SCHEMA_VERSION
@@ -42,14 +49,7 @@ export default defineEventHandler(async (event) => {
     }
 
     return data
-  } catch (error: unknown) {
-    if (error && typeof error === "object" && "statusCode" in error) {
-      throw error
-    }
-    const err = error as { statusCode?: number; statusMessage?: string }
-    throw createError({
-      statusCode: err.statusCode || 500,
-      statusMessage: err.statusMessage || "Internal server error"
-    })
+  } catch (error) {
+    handleApiError(error)
   }
 })

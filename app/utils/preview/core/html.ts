@@ -3,11 +3,12 @@ import type { VNode } from "vue"
 import { h } from "vue"
 import LinkIcon from "~/components/resume/preview/advanced/content/LinkIcon.vue"
 import ListItem from "~/components/resume/preview/advanced/content/ListItem.vue"
+import { sanitizeLinkUrl } from "#shared/utils/sanitize"
 
 export function sanitizeHtml(html: string): string {
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
-    ALLOWED_ATTR: ["href", "title", "alt", "rel", "target", "class", "style", "data-type"]
+    ALLOWED_ATTR: ["href", "title", "alt", "rel", "target", "class", "style", "data-type", "dir"]
   })
 }
 
@@ -86,6 +87,17 @@ interface TextStyleOptions {
   inlineStyles?: Record<string, string>
 }
 
+const ALLOWED_INLINE_STYLE_PROPS = new Set([
+  "text-align",
+  "color",
+  "background-color",
+  "font-weight",
+  "font-style",
+  "text-decoration",
+  "direction"
+])
+const UNSAFE_CSS_VALUE_RE = /url\s*\(|expression\s*\(|@import|javascript:/i
+
 function parseInlineStyles(styleString: string): Record<string, string> {
   const styles: Record<string, string> = {}
   if (!styleString?.trim()) {
@@ -97,23 +109,25 @@ function parseInlineStyles(styleString: string): Record<string, string> {
     .map((d) => d.trim())
     .filter(Boolean)
   for (const declaration of declarations) {
-    const [property, value] = declaration.split(":").map((s) => s.trim())
-    if (property && value) {
-      const camelProperty = property
-        .split("-")
-        .map((part, index) => (index === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
-        .join("")
-      styles[camelProperty] = value
+    const colonIdx = declaration.indexOf(":")
+    if (colonIdx === -1) continue
+    const property = declaration.slice(0, colonIdx).trim().toLowerCase()
+    const value = declaration.slice(colonIdx + 1).trim()
+    if (!property || !value || !ALLOWED_INLINE_STYLE_PROPS.has(property) || UNSAFE_CSS_VALUE_RE.test(value)) {
+      continue
     }
+    const camelProperty = property
+      .split("-")
+      .map((part, index) => (index === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+      .join("")
+    styles[camelProperty] = value
   }
 
   return styles
 }
 
 function computeTextStyles({ tagName, inlineStyles = {} }: TextStyleOptions) {
-  const styles: Record<string, string> = {}
-
-  Object.assign(styles, inlineStyles)
+  const styles: Record<string, string> = { ...inlineStyles }
 
   if (tagName) {
     const normalizedTag = tagName.toLowerCase()
@@ -152,20 +166,22 @@ export function createVNodeFromHtmlTag(
   const tagName = element.tagName.toLowerCase()
   const href = element.getAttribute("href") || ""
   const styleAttribute = element.getAttribute("style") || ""
+  const dir = element.getAttribute("dir") || undefined
 
   const inlineStyles = parseInlineStyles(styleAttribute)
   const styles = computeTextStyles({ tagName, inlineStyles })
 
   if (SUPPORTED_TEXT_TAGS.includes(tagName as (typeof SUPPORTED_TEXT_TAGS)[number])) {
-    return h(tagName, { style: styles }, children)
+    return h(tagName, { style: styles, dir }, children)
   }
 
   if (tagName === "li") {
-    return h(ListItem, { style: styles }, { default: () => children })
+    return h(ListItem, { style: styles, dir }, { default: () => children })
   }
 
   if (tagName === "a") {
-    if (!href) {
+    const safeHref = sanitizeLinkUrl(href)
+    if (!safeHref) {
       return h("span", { style: styles }, children)
     }
 
@@ -175,7 +191,7 @@ export function createVNodeFromHtmlTag(
       "a",
       {
         target: "_blank",
-        href,
+        href: safeHref,
         rel: "noopener noreferrer",
         style: anchorStyles
       },

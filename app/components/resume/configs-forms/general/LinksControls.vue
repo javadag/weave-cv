@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { capitalize } from "vue"
+import ButtonGroupInput from "~/components/ui/ButtonGroupInput.vue"
 import ColorPicker from "~/components/ui/ColorPicker.vue"
-import SelectItem from "~/components/ui/SelectItem.vue"
 import ToggleInput from "~/components/ui/ToggleInput.vue"
-import { createOptionsFromEnum } from "~/utils/preview/helpers"
+import { CUSTOM_ICON_NAMES } from "~/utils/preview/icons"
+import { createTranslatedOptions } from "~/utils/options"
 import { LinkIconType } from "~/utils/schemas/shared.schema"
 import ConfigWrapper from "../wrapper/ConfigWrapper.vue"
 import ConfigsContainer from "../wrapper/ConfigsContainer.vue"
@@ -11,8 +11,19 @@ import ConfigsContainer from "../wrapper/ConfigsContainer.vue"
 const configsStore = useConfigsStore()
 const { configs } = storeToRefs(configsStore)
 const { updateConfig } = configsStore
+const { t } = useI18n()
 
-const iconTypeOptions = createOptionsFromEnum(LinkIconType.options, (value) => capitalize(value))
+const ICON_TYPE_ICONS: Record<string, string> = {
+  arrow: CUSTOM_ICON_NAMES.arrow,
+  chain: CUSTOM_ICON_NAMES.chain,
+  pill: CUSTOM_ICON_NAMES.pill
+}
+const iconTypeOptions = computed(() =>
+  createTranslatedOptions(t, "editor.configs.iconTypeOptions", LinkIconType.options).map((o) => ({
+    ...o,
+    icon: ICON_TYPE_ICONS[o.value] ?? "i-lucide-link"
+  }))
+)
 
 const handleUpdate = (key: string, value: unknown) => {
   updateConfig(`general.links.${key}`, value)
@@ -20,12 +31,7 @@ const handleUpdate = (key: string, value: unknown) => {
 </script>
 
 <template>
-  <ConfigsContainer
-    :title="$t('editor.configs.links')"
-    icon="i-lucide-link"
-    :collapsible="true"
-    :default-expanded="true"
-  >
+  <ConfigsContainer :title="$t('editor.configs.links')" icon="i-lucide-link" :default-open="false">
     <ConfigWrapper variant="stacked">
       <ToggleInput
         v-model="configs.general.links.underline"
@@ -45,7 +51,8 @@ const handleUpdate = (key: string, value: unknown) => {
         :label="$t('editor.configs.show')"
         @update:model-value="(value) => handleUpdate('icon.visible', value)"
       />
-      <SelectItem
+      <ButtonGroupInput
+        icon-only
         :model-value="configs.general.links.icon.type"
         :label="$t('editor.configs.type')"
         :disabled="!configs.general.links.icon.visible"

@@ -5,10 +5,17 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   nitro: {
-    preset: "vercel"
+    preset: process.env.VERCEL ? "vercel" : "node-server",
+    typescript: {
+      tsConfig: {
+        compilerOptions: {
+          lib: ["ESNext", "DOM"]
+        }
+      }
+    }
   },
   image: {
-    provider: process.env.GITHUB_ACTIONS ? "vercel" : "ipx"
+    provider: process.env.VERCEL ? "vercel" : "ipx"
   },
   modules: [
     "@nuxtjs/supabase",
@@ -19,11 +26,18 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "nuxt-tiptap-editor",
     "@nuxt/image",
-    "@vueuse/motion/nuxt",
     "@nuxtjs/i18n",
     "@nuxt/fonts",
-    "@nuxtjs/sitemap"
+    "@nuxtjs/sitemap",
+    "motion-v/nuxt"
   ],
+  fonts: {
+    defaults: {
+      weights: [200, 300, 400, 500, 700],
+      styles: ["normal", "italic"],
+      subsets: ["latin", "latin-ext", "arabic", "cyrillic"]
+    }
+  },
   i18n: {
     baseUrl: "https://weavecv.app",
     strategy: "no_prefix",
@@ -33,53 +47,54 @@ export default defineNuxtConfig({
       { code: "fa", language: "fa-IR", name: "Persian (فارسی)", file: "fa.json", dir: "rtl" }
     ],
     experimental: {
-      typedOptionsAndMessages: "all"
+      typedOptionsAndMessages: "all",
+      stripMessagesPayload: true
     },
     detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: "weave-cv:language",
-      redirectOn: "root",
-      alwaysRedirect: false
+      cookieKey: "weave-cv:language"
     }
   },
   runtimeConfig: {
-    public: {
-      motion: {
-        directives: {
-          "pop-bottom": {
-            initial: {
-              scale: 0,
-              opacity: 0,
-              y: 100
-            },
-            visible: {
-              scale: 1,
-              opacity: 1,
-              y: 0
-            }
-          }
-        }
-      }
+    resendApiKey: "",
+    feedbackToEmail: "",
+    feedbackFromEmail: ""
+  },
+  icon: {
+    clientBundle: {
+      scan: true,
+      sizeLimitKb: 512
     }
   },
   css: ["~/assets/css/tailwind.css"],
   vite: {
-    plugins: [tailwindcss()],
-    build: {
-      sourcemap: false
-    }
+    optimizeDeps: {
+      include: ["zod"]
+    },
+    plugins: [tailwindcss()]
   },
   supabase: {
     types: "~/types/database.types.ts",
     redirectOptions: {
-      exclude: ["/", "/register", "/forgot-password", "/reset-password"],
+      exclude: ["/", "/r/**", "/register", "/forgot-password", "/reset-password"],
       include: ["/dashboard(/*)?", "/editor(/*)?", "/login"],
       login: "/login",
       callback: "/confirm"
+    },
+    cookieOptions: {
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production"
     }
   },
   routeRules: {
-    "/": { prerender: true },
+    "/**": {
+      headers: {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      }
+    },
     "/editor/**": {
       ssr: false
     }
@@ -103,9 +118,31 @@ export default defineNuxtConfig({
           content: "Weave CV"
         },
         {
+          property: "og:image",
+          content: "https://weavecv.app/og-image.png"
+        },
+        {
+          property: "og:image:width",
+          content: "1200"
+        },
+        {
+          property: "og:image:height",
+          content: "630"
+        },
+        {
           name: "twitter:card",
           content: "summary_large_image"
+        },
+        {
+          name: "twitter:image",
+          content: "https://weavecv.app/og-image.png"
         }
+      ],
+      link: [
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+        { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }
       ]
     }
   },
@@ -115,6 +152,6 @@ export default defineNuxtConfig({
   },
   sitemap: {
     zeroRuntime: true,
-    exclude: ["/dashboard/**", "/editor/**", "/confirm", "/reset-password"]
+    exclude: ["/dashboard/**", "/editor/**", "/confirm", "/reset-password", "/r/**", "/_changelog"]
   }
 })

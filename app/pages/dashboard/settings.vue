@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AiProviderSettings from '~/components/dashboard/AiProviderSettings.vue'
+
 definePageMeta({ layout: "dashboard" })
 
 const { t, locale, locales, setLocale } = useI18n()
@@ -11,8 +13,8 @@ useHead({
 const colorMode = useColorMode()
 const isDark = computed({
   get: () => colorMode.value === "dark",
-  set: (v: boolean) => {
-    colorMode.preference = v ? "dark" : "light"
+  set: (isDark: boolean) => {
+    colorMode.preference = isDark ? "dark" : "light"
   }
 })
 
@@ -29,13 +31,14 @@ const languageOptions = computed(() =>
 </script>
 
 <template>
-  <div class="max-w-6xl">
-    <div class="mb-6">
-      <h1 class="text-default text-2xl font-bold tracking-tight">{{ $t("dashboard.settings.title") }}</h1>
+  <div class="mx-auto w-full max-w-3xl space-y-5">
+    <div class="border-default/60 border-b pb-5">
+      <h1 class="text-default text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+        {{ $t("dashboard.settings.title") }}
+      </h1>
       <p class="text-muted mt-1 text-sm">{{ $t("dashboard.settings.subtitle") }}</p>
     </div>
-
-    <UCard class="mb-4">
+    <UCard>
       <template #header>
         <div>
           <h2 class="text-default text-base font-semibold">{{ $t("dashboard.settings.appearanceTitle") }}</h2>
@@ -55,7 +58,6 @@ const languageOptions = computed(() =>
         </template>
       </ClientOnly>
     </UCard>
-
     <UCard>
       <template #header>
         <div>
@@ -70,5 +72,11 @@ const languageOptions = computed(() =>
         <USelect id="language-select" v-model="language" :items="languageOptions" value-key="value" />
       </div>
     </UCard>
+    <ClientOnly>
+      <AiProviderSettings />
+      <template #fallback>
+        <div class="h-32" />
+      </template>
+    </ClientOnly>
   </div>
 </template>

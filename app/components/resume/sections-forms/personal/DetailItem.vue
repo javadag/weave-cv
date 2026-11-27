@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TPersonalContent, DetailKey } from "~/utils/schemas/content.schema"
+import type { DetailKey, TPersonalContent } from "~/utils/schemas/content.schema"
 import { DETAILS_CATALOG } from "~/utils/schemas/content.schema"
 import Delete from "../Delete.vue"
 import Visibility from "../Visibility.vue"
@@ -12,12 +12,14 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { personal, updatePersonal } = useResumeStore()
+const resumeStore = useResumeStore()
+const { personal } = storeToRefs(resumeStore)
+const { updatePersonal } = resumeStore
 
 const getDetailConfig = (): DetailConfig | null => {
   const type = props.detail.type
   for (const category of Object.values(DETAILS_CATALOG)) {
-    if (type in category) {
+    if (Object.hasOwn(category, type)) {
       return (category as Partial<Record<DetailKey, DetailConfig>>)[type] ?? null
     }
   }
@@ -25,7 +27,7 @@ const getDetailConfig = (): DetailConfig | null => {
 }
 
 const updateDetails = (updater: (details: TPersonalContent["details"]) => TPersonalContent["details"]) => {
-  const updatedDetails = updater([...personal!.details])
+  const updatedDetails = updater([...(personal.value?.details ?? [])])
   updatePersonal("details", updatedDetails)
 }
 
@@ -47,9 +49,9 @@ const handleUrlUpdate = (url: string) => {
       let finalUrl = url || undefined
 
       if (finalUrl && config?.urlTemplate) {
-        const prefix = config.urlTemplate.split("{value}")[0]
+        const prefix = config.urlTemplate.split("{value}", 1)[0]
         if (prefix && !finalUrl.startsWith(prefix) && !finalUrl.includes("://")) {
-          finalUrl = config.urlTemplate.replace("{value}", finalUrl)
+          finalUrl = config.urlTemplate.replaceAll("{value}", finalUrl)
         }
       }
 

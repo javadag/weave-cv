@@ -1,4 +1,4 @@
-import { LOCAL_ONLY_PICKER_ENTRIES } from "~/constants/fonts"
+import { LOCAL_ONLY_PICKER_ENTRIES, POPULAR_FONT_FAMILIES } from "~/constants/fonts"
 
 export type FontEntry = {
   family: string
@@ -24,14 +24,15 @@ export function useGoogleFonts() {
   const allFonts = ref<FontEntry[]>(cachedFonts ?? [])
 
   if (!cachedFonts) {
-    useFetch<GoogleFontRaw[]>("/google-fonts.json").then(({ data }) => {
+    ;(async () => {
+      const { data } = await useFetch<GoogleFontRaw[]>("/google-fonts.json")
       if (!data.value) return
 
       const googleEntries: FontEntry[] = data.value.map((f) => ({
         family: f.family,
         label: f.family,
         category: f.category,
-        subsets: f.subsets,
+        subsets: f.subsets
       }))
 
       const localEntries: FontEntry[] = LOCAL_ONLY_PICKER_ENTRIES.map((e) => ({
@@ -39,14 +40,14 @@ export function useGoogleFonts() {
         label: e.label,
         category: "local",
         subsets: e.subsets,
-        isLocal: true,
+        isLocal: true
       }))
 
-      const combined = [...googleEntries, ...localEntries].sort((a, b) => a.family.localeCompare(b.family))
+      const combined = [...googleEntries, ...localEntries].toSorted((a, b) => a.family.localeCompare(b.family))
 
       cachedFonts = combined
       allFonts.value = combined
-    })
+    })()
   }
 
   const subsets = computed(() => {
@@ -54,20 +55,31 @@ export function useGoogleFonts() {
     for (const font of allFonts.value) {
       for (const s of font.subsets) set.add(s)
     }
-    const sorted = [...set].sort()
+    const sorted = [...set].toSorted((a, b) => a.localeCompare(b))
     return ["all", ...sorted]
+  })
+
+  // Popular section only shows unfiltered; hidden while searching or a script tab is active
+  const isUnfiltered = computed(() => !search.value.trim() && selectedSubset.value === "all")
+
+  const popularFonts = computed<FontEntry[]>(() => {
+    if (!isUnfiltered.value) return []
+    const byFamily = new Map(allFonts.value.map((f) => [f.family, f]))
+    return POPULAR_FONT_FAMILIES.map((family) => byFamily.get(family)).filter((f) => f !== undefined)
   })
 
   const fonts = computed(() => {
     const query = search.value.trim().toLowerCase()
     const subset = selectedSubset.value
+    const popular = new Set(isUnfiltered.value ? POPULAR_FONT_FAMILIES : [])
 
     return allFonts.value.filter((f) => {
+      if (popular.has(f.family)) return false
       const matchesSearch = !query || f.family.toLowerCase().includes(query)
       const matchesSubset = subset === "all" || f.subsets.includes(subset)
       return matchesSearch && matchesSubset
     })
   })
 
-  return { fonts, subsets, search, selectedSubset }
+  return { fonts, popularFonts, subsets, search, selectedSubset }
 }
